@@ -111,6 +111,13 @@ const villanelleLMonitor = account === 'emyii'
     })
   : null;
 
+// denobluora: independent public HLS monitor on the existing emyii worker.
+const denobluoraMonitor = account === 'emyii'
+  ? runHlsMonitor({ s3, bucket, account: 'denobluora', signal: extraAbort.signal }).catch(() => {
+      console.error('denobluora continuous monitor unexpectedly stopped');
+    })
+  : null;
+
 // Kyrrax23: independent one-minute HLS status and full-stream monitor.
 const kyrrax23Monitor = account === 'emyii'
   ? runHlsMonitor({ s3, bucket, account: 'kyrrax23', signal: extraAbort.signal }).catch(() => {
