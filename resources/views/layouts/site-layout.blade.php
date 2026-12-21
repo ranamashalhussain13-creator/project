@@ -7325,6 +7325,155 @@
     @if (request()->routeIs('login'))
         <link rel="stylesheet" href="{{ asset('css/login-colorlib-v03.css') }}?v=7e6fcf5">
     @endif
+
+    <style id="mashal-black-responsive-navbar">
+        /* Reference-inspired black navigation with bronze details and a responsive slide-out menu. */
+        :root {
+            --msn-ink: #080706;
+            --msn-forest: #080706;
+            --msn-forest-2: #100e0c;
+            --msn-line: rgba(235, 222, 207, .16);
+            --msn-text: #f5f0e9;
+            --msn-muted: #a99d90;
+            --msn-green: #b58b63;
+            --msn-green-bright: #d3b18a;
+            --msn-green-deep: #76563c;
+        }
+        #studioHeader.msn-header {
+            background: #050505 !important;
+            color: #f7f4ef !important;
+            border-bottom: 1px solid rgba(255,255,255,.10) !important;
+            box-shadow: 0 8px 28px rgba(0,0,0,.18) !important;
+        }
+        #studioHeader .msn-strip { display: none !important; }
+        #studioHeader .msn-bar {
+            min-height: 78px !important;
+            grid-template-columns: minmax(190px, auto) minmax(0,1fr) auto !important;
+        }
+        #studioHeader .msn-brand-mark {
+            background: linear-gradient(145deg,#e1c4a0,#98704d) !important;
+            color: #100b07 !important;
+            box-shadow: none !important;
+            border-radius: 50% !important;
+        }
+        #studioHeader .msn-brand-copy strong { color: #fff !important; }
+        #studioHeader .msn-brand-copy small { color: #c4b5a5 !important; }
+        #studioHeader .msn-nav-list { justify-content: center !important; gap: clamp(4px,1vw,18px) !important; }
+        #studioHeader .msn-nav-link {
+            color: #e7e2dc !important;
+            background: transparent !important;
+            border-radius: 0 !important;
+            font-size: 14px !important;
+            font-weight: 500 !important;
+            letter-spacing: .01em !important;
+            padding-inline: clamp(7px,1vw,15px) !important;
+        }
+        #studioHeader .msn-nav-link::after {
+            left: 12px !important; right: 12px !important; bottom: 1px !important;
+            height: 1px !important; background: #d3b18a !important;
+        }
+        #studioHeader .msn-nav-link:hover,
+        #studioHeader .msn-nav-link[aria-current="page"] {
+            color: #fff !important; background: transparent !important;
+        }
+        #studioHeader .msn-actions { gap: 10px !important; }
+        #studioHeader .msn-icon-btn,
+        #studioHeader .msn-burger,
+        #studioHeader .msn-close {
+            border: 0 !important; border-radius: 50% !important;
+            background: transparent !important; color: #f5f0e9 !important;
+            box-shadow: none !important;
+        }
+        #studioHeader .msn-icon-btn:hover,
+        #studioHeader .msn-burger:hover,
+        #studioHeader .msn-close:hover { background: rgba(255,255,255,.09) !important; }
+        #studioHeader .msn-burger { display: inline-grid !important; width: 44px !important; height: 44px !important; }
+        #studioHeader .msn-burger-lines { width: 22px !important; height: 16px !important; }
+        #studioHeader .msn-burger-lines i { background: #f5f0e9 !important; height: 1.8px !important; }
+        #studioHeader .msn-upload,
+        #studioHeader .msn-btn-solid { background: #b58b63 !important; color: #120d08 !important; }
+        #studioHeader .msn-account-trigger { border-color: rgba(255,255,255,.16) !important; background: transparent !important; }
+        #studioHeader .msn-avatar { background: #b58b63 !important; color: #120d08 !important; }
+        .msn-overlay {
+            background: rgba(0,0,0,.72) !important;
+            -webkit-backdrop-filter: blur(7px) !important;
+            backdrop-filter: blur(7px) !important;
+        }
+        .msn-drawer {
+            width: min(390px, 92vw) !important;
+            background: #050505 !important;
+            color: #f7f4ef !important;
+            border: 1px solid rgba(255,255,255,.18) !important;
+            box-shadow: -28px 0 75px rgba(0,0,0,.62) !important;
+        }
+        .msn-drawer-head {
+            min-height: 88px !important;
+            padding: 18px 26px !important;
+            border-bottom: 1px solid rgba(255,255,255,.12) !important;
+        }
+        .msn-drawer-body {
+            padding: 28px 30px !important;
+            gap: 0 !important;
+        }
+        .msn-drawer-lang,
+        .msn-drawer-cta,
+        .msn-drawer-user,
+        .msn-drawer-nav .msn-menu-label { display: none !important; }
+        .msn-drawer-nav { gap: 4px !important; margin-top: 8px !important; }
+        .msn-drawer-link {
+            min-height: 62px !important;
+            padding: 10px 0 !important;
+            border: 0 !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+            color: #f5f0e9 !important;
+            transition: opacity .22s ease, color .22s ease, transform .22s ease !important;
+        }
+        .msn-drawer-link strong {
+            font-size: 19px !important;
+            font-weight: 500 !important;
+            letter-spacing: -.015em !important;
+        }
+        .msn-drawer-link small { display: none !important; }
+        .msn-drawer-link i { color: #c5b7a8 !important; font-size: 19px !important; }
+        .msn-drawer-link:hover,
+        .msn-drawer-link[aria-current="page"] {
+            background: transparent !important;
+            border: 0 !important;
+            box-shadow: none !important;
+            color: #fff !important;
+            transform: translateX(5px) !important;
+        }
+        .msn-drawer-link[aria-current="page"] strong { text-decoration: underline; text-decoration-color: #d3b18a; text-underline-offset: 7px; }
+        .msn-drawer-nav:has(.msn-drawer-link:hover) .msn-drawer-link:not(:hover) { opacity: .38 !important; }
+        .msn-drawer-foot {
+            background: #050505 !important;
+            border-top: 1px solid rgba(255,255,255,.12) !important;
+            padding: 18px 30px !important;
+        }
+        .msn-drawer-foot .msn-logout {
+            border-color: rgba(211,177,138,.35) !important;
+            background: transparent !important;
+            color: #d3b18a !important;
+        }
+        @media (max-width: 1100px) {
+            #studioHeader .msn-bar { display: flex !important; }
+            #studioHeader .msn-nav { display: none !important; }
+            #studioHeader .msn-burger { display: inline-grid !important; }
+        }
+        @media (min-width: 1101px) {
+            #studioHeader .msn-burger { margin-inline-start: 2px !important; }
+        }
+        @media (max-width: 760px) {
+            #studioHeader .msn-bar { min-height: 68px !important; }
+            #studioHeader .msn-brand-mark { width: 38px !important; height: 38px !important; }
+            #studioHeader .msn-upload { display: none !important; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .msn-drawer-nav:has(.msn-drawer-link:hover) .msn-drawer-link:not(:hover) { opacity: 1 !important; }
+        }
+    </style>
+
 </head>
 
 <body @class(['ms-login-page' => request()->routeIs('login')])>
