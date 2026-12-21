@@ -89,20 +89,85 @@
 @media(max-width:620px){.ytd-page{padding:30px 13px 60px}.ytd-hero{margin-bottom:22px}.ytd-title{font-size:clamp(34px,10vw,46px)}.ytd-inputrow{flex-wrap:wrap}.ytd-inputrow>.ytd-input{flex-basis:100%}.ytd-inputrow>.ytd-btn{flex:1}.ytd-utility{flex:1}.ytd-btn{min-height:52px}.ytd-info{grid-template-columns:1fr;gap:9px}.ytd-info article{min-height:0;padding:14px}.yd-download-card{padding:13px}.yd-download{padding:0 15px}.yd-videohead{align-items:flex-start}.yd-thumb{width:120px}.ytd-tabs{display:grid;grid-template-columns:1fr 1fr}.ytd-tab{padding:0 9px}.ytd-table th,.ytd-table td{padding:10px 8px;font-size:11px}}
 @media(max-width:390px){.ytd-inputrow{gap:7px}.ytd-utility{padding:0 10px}.yd-download-card{align-items:flex-start;flex-direction:column}.yd-download{width:100%}}
 @media(prefers-reduced-motion:reduce){.ytd-status:not(:empty):before{animation:none}.ytd-btn,.ytd-download{transition:none}}
+
+/* Mashal Studio — bespoke editorial downloader experience */
+.ytd-page{--gold:#c89a6b;--gold2:#e8c9a5;--paper:#f2e7d8;background:radial-gradient(ellipse at 8% 8%,rgba(153,105,66,.17),transparent 32rem),radial-gradient(ellipse at 92% 38%,rgba(91,67,48,.15),transparent 34rem),linear-gradient(180deg,#100e0c 0%,#15110e 52%,#100e0c 100%);padding-top:clamp(38px,7vw,88px)}
+.ytd-wrap{width:min(100%,1000px)}
+.yd-sitebar{display:none!important}
+.ytd-hero{max-width:780px;margin-bottom:36px}
+.ytd-pill{letter-spacing:.19em;font-size:9px;padding:9px 15px}
+.ytd-title{font-family:Georgia,'Times New Roman',serif;font-size:clamp(43px,7.2vw,76px);font-weight:500;letter-spacing:-.055em;line-height:.99;margin:23px 0 17px}
+.ytd-title span{font-style:italic;font-weight:400}
+.ytd-sub{font-size:14px;max-width:630px;color:#b9a998;line-height:1.9}
+.ytd-panel{border-radius:26px!important;border-color:rgba(207,165,121,.2)!important;background:linear-gradient(150deg,rgba(37,29,23,.96),rgba(22,18,15,.98))!important;box-shadow:0 32px 90px rgba(0,0,0,.4),inset 0 1px rgba(255,244,231,.045);padding:clamp(20px,4.2vw,38px)}
+.ytd-panel:before{left:18%;right:18%;background:linear-gradient(90deg,transparent,#e1b98e,transparent)}
+.ytd-panel h2{font-family:Georgia,'Times New Roman',serif!important;font-weight:500!important;letter-spacing:-.025em}
+.ytd-inputrow{gap:9px}
+.ytd-input{height:60px;border-radius:13px!important;background:rgba(12,10,9,.78)!important;border-color:rgba(211,174,136,.2)!important}
+.ytd-input:focus{border-color:#c89a6b!important;box-shadow:0 0 0 4px rgba(200,154,107,.11)}
+.ytd-utility{min-height:60px;border-radius:13px;background:#282019;border-color:rgba(211,174,136,.18);color:#e8d6c3}
+.ytd-btn{min-height:60px;border-radius:13px;padding:0 24px;background:linear-gradient(135deg,#e1bd96,#b98253 58%,#93603d);box-shadow:0 9px 28px rgba(141,91,53,.2);letter-spacing:.01em}
+.ytd-btn:hover{filter:brightness(1.08);transform:translateY(-2px)}
+.ytd-hint{color:#958575}
+.ytd-info{gap:12px;margin:17px auto 24px}
+.ytd-info article{position:relative;overflow:hidden;border-radius:17px;border-color:rgba(207,165,121,.16);background:linear-gradient(145deg,rgba(39,30,23,.94),rgba(24,19,16,.95));padding:20px}
+.ytd-info article:after{content:"";position:absolute;right:-22px;bottom:-36px;width:90px;height:90px;border:1px solid rgba(200,154,107,.12);border-radius:50%}
+.ytd-info strong{font-size:13px;color:#f0dfcc}
+.ytd-info strong:before{width:7px;height:7px;box-shadow:0 0 12px rgba(200,154,107,.5)}
+.ytd-info span{font-size:12px;color:#a99785}
+.ytd-result{border-top-color:rgba(207,165,121,.17);padding-top:25px}
+.yd-card{padding:0}
+.yd-video-image{border-radius:17px;border-color:rgba(207,165,121,.2);box-shadow:0 16px 38px rgba(0,0,0,.3)}
+.yd-play{border-color:rgba(238,207,172,.35);background:rgba(19,15,12,.8);box-shadow:0 8px 26px rgba(0,0,0,.3)}
+.yd-title{font-family:Georgia,'Times New Roman',serif;font-weight:500;letter-spacing:-.025em}
+.yd-stat{border-color:rgba(207,165,121,.18);background:#211a15;color:#dfc7ad}
+.yd-select-wrap select{height:60px;border-color:rgba(207,165,121,.22);border-radius:13px;background:#110e0c;font-size:16px}
+.yd-download-card{border-color:rgba(207,165,121,.2);border-radius:14px;background:linear-gradient(120deg,#292018,#1d1712)}
+.yd-download{border-radius:11px;background:linear-gradient(135deg,#e1bd96,#b98253 58%,#93603d);color:#1b130d}
+.yd-another{border-radius:13px;border-color:rgba(207,165,121,.2);background:#211a15}
+.ytd-faq details{border-color:rgba(207,165,121,.17);background:rgba(13,11,9,.45)}
+.ytd-faq summary{font-weight:650;color:#ead8c4}
+.ytd-faq p{color:#a99785}
+.ytd-note{color:#857565;max-width:760px;margin-top:24px}
+.yd-howto{margin-top:22px;border-radius:22px!important;border:1px solid rgba(207,165,121,.18)!important;background:linear-gradient(145deg,#211a15,#17120f)!important}
+.yd-howto h2{font-family:Georgia,'Times New Roman',serif;font-weight:500!important}
+.yd-howto p{font-size:13px;color:#b9a998}
+.ytd-error{border-radius:13px}
+#ytd-file-result{border-color:rgba(207,165,121,.2)!important}
+#ytd-file-format,#ytd-file-quality{border:1px solid rgba(207,165,121,.2)!important;border-radius:13px!important;background:#110e0c!important;color:#f2e7d8!important}
+@media(max-width:620px){
+ .ytd-page{padding:32px 12px 52px}
+ .ytd-title{font-size:clamp(42px,12vw,57px);line-height:1.01}
+ .ytd-hero{margin-bottom:24px}
+ .ytd-panel{border-radius:20px!important;padding:19px 15px}
+ .ytd-inputrow>.ytd-input{flex-basis:100%}
+ .ytd-inputrow>.ytd-utility{flex:1}
+ .ytd-inputrow>.ytd-btn{flex:1}
+ .ytd-info{grid-template-columns:1fr}
+ .ytd-info article{padding:16px}
+ .yd-howto{padding:20px!important}
+}
+@media(prefers-reduced-motion:no-preference){
+ .ytd-panel,.ytd-info article{animation:ytdRise .65s both}
+ .ytd-info article:nth-child(2){animation-delay:.08s}
+ .ytd-info article:nth-child(3){animation-delay:.16s}
+ @keyframes ytdRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+}
+
 </style>
 @endpush
 
 @section('content')
-<div class="yd-sitebar"><div class="yd-brand"><span class="yd-brand-icon">⬇</span><strong>YTDown</strong></div><div class="yd-tools"><span>◎ EN</span><button type="button" id="yd-theme" aria-label="Thema wijzigen">◐</button><button type="button" id="yd-menu">☰ Menu</button></div></div>
+
 <main class="ytd-page"><div class="ytd-wrap">
-<header class="ytd-hero"><div class="ytd-pill">MASHAL STUDIO · VIDEO TOOLS</div><h1 class="ytd-title">YouTube Video Downloader</h1><p class="ytd-sub">Plak een openbare YouTube-link, bekijk de beschikbare kwaliteiten en kies je MP4-video of MP3-audio.</p></header>
-<section class="ytd-panel" aria-label="YouTube downloader"><h2 style="margin:0 0 16px;color:#f5f6fa;font-size:clamp(21px,3vw,28px)">Download een YouTube-video</h2>
-<form id="ytd-form">@csrf<div class="ytd-inputrow"><label for="ytd-url" style="display:block;position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">YouTube link</label><input class="ytd-input" id="ytd-url" type="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="url" required><button class="ytd-utility" id="ytd-paste" type="button">Plakken</button><button class="ytd-utility" id="ytd-clear" type="button">Wissen</button><button class="ytd-btn" id="ytd-submit" type="submit">Download</button></div><p class="ytd-hint">YouTube-video’s en Shorts-links worden ondersteund. Plak de link en analyseer de beschikbare formaten.</p><p class="ytd-hint" style="text-align:center;margin-top:14px">How did YTDown work for you? Leave a review on Trustpilot.</p></form>
+<header class="ytd-hero"><div class="ytd-pill">MASHAL STUDIO · CREATIVE TOOLS</div><h1 class="ytd-title">Your video.<br><span>Your quality.</span></h1><p class="ytd-sub">Een rustige, premium plek om openbare videolinks te analyseren en beschikbare video- of audioformaten te kiezen.</p></header>
+<section class="ytd-panel" aria-label="YouTube downloader"><h2 style="margin:0 0 16px;color:#f5f6fa;font-size:clamp(25px,3.5vw,34px)">Start met een videolink</h2>
+<form id="ytd-form">@csrf<div class="ytd-inputrow"><label for="ytd-url" style="display:block;position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">YouTube link</label><input class="ytd-input" id="ytd-url" type="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="url" required><button class="ytd-utility" id="ytd-paste" type="button">Plakken</button><button class="ytd-utility" id="ytd-clear" type="button">Wissen</button><button class="ytd-btn" id="ytd-submit" type="submit">Analyseer link&nbsp; →</button></div><p class="ytd-hint">YouTube-video’s en Shorts-links worden ondersteund. Plak de link en analyseer de beschikbare formaten.</p></form>
 <p class="ytd-error" id="ytd-error" role="alert"></p>
-<div id="ytd-entry-stage"><p class="ytd-hint" style="margin:15px 2px 0;text-align:center">Free · No signup · Download now</p></div>
+<div id="ytd-entry-stage"></div>
 <div class="ytd-result" id="ytd-result">
  <div class="yd-card">
-  <div class="yd-review">♡ <span>How did YTDown work for you? <u>Leave a review on Trustpilot</u></span></div>
+  
   <div class="yd-video-image"><img id="ytd-preview-image" alt="Videominiatuur" loading="lazy"><span class="yd-play">▶</span></div>
   <h2 class="yd-title" id="ytd-video-title"></h2>
   <div class="yd-stats" id="ytd-stats"></div>
@@ -129,7 +194,7 @@
  </div>
 </section>
 <section class="ytd-panel" style="margin:22px auto 0" aria-label="Downloader informatie">
- <div class="ytd-pill">YTDOWN-STYLE · NOTICES</div>
+ <div class="ytd-pill">DESIGNED BY MASHAL STUDIO</div>
  <h2 style="margin:13px 0 9px;color:#f5f6fa;font-size:clamp(21px,4vw,29px)">Best YouTube Downloader</h2>
  <p class="ytd-sub" style="text-align:left;margin:0">Mashal Studio biedt een eenvoudige downloader-interface voor video’s en audio. Plak een link, controleer de beschikbare formaten en kies zelf de kwaliteit. De werkelijke opties zijn afhankelijk van de bron en de technische beschikbaarheid.</p>
  <div class="ytd-info" style="margin-top:18px">
@@ -148,7 +213,7 @@
  <h3 style="margin:25px 0 10px;color:#f5f6fa;font-size:18px">Notices</h3>
  <p class="ytd-hint" style="margin:0">Mashal Studio is geen onderdeel van YouTube en wordt niet door YouTube onderschreven. Download alleen materiaal dat van jou is of waarvoor je toestemming hebt. Auteursrechtelijk beschermde content waarvoor je geen toestemming hebt, is niet bedoeld om via deze tool te downloaden. De gebruiker is verantwoordelijk voor naleving van toepasselijke wetgeving en platformvoorwaarden.</p>
 </section>
-<section class="yd-howto"><h2>How to download a YouTube video</h2><p>1. Open YouTube and copy the link of a public video.</p><p>2. Paste the link in the downloader above and press Download.</p><p>3. Choose an available resolution and press Download to process your file.</p></section>
+<section class="yd-howto"><h2>Zo werkt het</h2><p><strong>01 — Plak je link.</strong> Gebruik een openbare YouTube-video of Shorts-link.</p><p><strong>02 — Bekijk de opties.</strong> SmartDesk toont de formaten die de bron daadwerkelijk aanbiedt.</p><p><strong>03 — Kies en download.</strong> Selecteer de gewenste resolutie of audio wanneer die beschikbaar is.</p></section>
 <p class="ytd-note">Gebruik downloads alleen voor content die van jou is of waarvoor je toestemming hebt. Privévideo’s, DRM en accountbeperkingen worden niet omzeild. Beschikbaarheid kan veranderen door YouTube.</p>
 </div></main>
 @endsection
