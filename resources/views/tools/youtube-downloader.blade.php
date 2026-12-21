@@ -226,13 +226,16 @@
 }
 
 
-/* Platform identity: visible official YouTube mark on the dark Mashal Studio surface */
-.ytd-platformbar{display:flex;align-items:center;justify-content:center;gap:16px;width:max-content;max-width:100%;margin:0 auto 28px;padding:11px 16px;border:1px solid rgba(201,154,105,.24);border-radius:13px;background:linear-gradient(135deg,rgba(45,34,25,.92),rgba(25,20,16,.96));box-shadow:0 12px 30px rgba(0,0,0,.18)}
-.ytd-platformbar .ytd-platform{display:flex;align-items:center}
-.ytd-platformbar svg{display:block;width:112px;height:28px}
-.ytd-platformbar .ytd-brand-tags{display:flex;gap:7px}
-.ytd-platformbar .ytd-brand-tags span{padding:6px 9px;border:1px solid rgba(222,185,145,.23);border-radius:6px;background:rgba(255,255,255,.045);color:#e0c6a9;font-size:9px;font-weight:850;letter-spacing:.05em}
-@media(max-width:420px){.ytd-platformbar{gap:10px;padding:9px 11px;margin-bottom:22px}.ytd-platformbar svg{width:92px}.ytd-platformbar .ytd-brand-tags{gap:4px}.ytd-platformbar .ytd-brand-tags span{padding:5px 6px;font-size:8px}}
+/* YouTube platform identity — kept inside the page stylesheet */
+.ytd-platformbar{display:flex;align-items:center;justify-content:center;gap:18px;width:max-content;max-width:100%;margin:0 auto 28px;padding:10px 16px;border:1px solid rgba(201,154,105,.24);border-radius:12px;background:rgba(255,255,255,.035);box-shadow:0 12px 30px rgba(0,0,0,.18)}
+.ytd-platformbar .ytd-platform{display:flex;align-items:center;flex:0 0 auto}
+.ytd-platformbar svg{display:block;width:112px;height:28px;overflow:visible}
+.ytd-platformbar .ytd-brand-tags{display:flex;align-items:center;gap:7px}
+.ytd-platformbar .ytd-brand-tags span{padding:6px 9px;border:1px solid rgba(222,185,145,.23);border-radius:6px;background:rgba(255,255,255,.045);color:#e0c6a9;font-size:9px;font-weight:850;letter-spacing:.05em;white-space:nowrap}
+.studio-skip-link{position:fixed!important;left:18px!important;top:10px!important;transform:translateY(-200%)!important;z-index:99999!important}
+.studio-skip-link:focus{transform:translateY(0)!important}
+@media(max-width:520px){.ytd-platformbar{gap:10px;padding:8px 11px;margin-bottom:22px}.ytd-platformbar svg{width:88px}.ytd-platformbar .ytd-brand-tags{gap:4px}.ytd-platformbar .ytd-brand-tags span{padding:5px 6px;font-size:8px}}
+@media(max-width:360px){.ytd-platformbar .ytd-brand-tags span:last-child{display:none}}
 </style>
 @endpush
 
