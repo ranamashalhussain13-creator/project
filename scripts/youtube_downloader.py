@@ -147,6 +147,8 @@ def extract_info(url):
                 or "403" in message
                 or "forbidden" in message
                 or "no video formats found" in message
+                or "requested format is not available" in message
+                or "format is not available" in message
                 or "no playable media formats" in message
                 or "video unavailable" in message
                 or "video is unavailable" in message
@@ -598,8 +600,10 @@ def main():
                 )
             elif "private video" in lowered or "video is private" in lowered:
                 safe_message = "Deze video is privé. Alleen openbaar toegankelijke video's worden ondersteund."
-            elif "unavailable" in lowered or "not available" in lowered or "has been removed" in lowered:
-                safe_message = "Deze video is verwijderd of niet beschikbaar voor deze server."
+            elif "video unavailable" in lowered or "video is unavailable" in lowered or "has been removed" in lowered:
+                safe_message = "YouTube meldt dat deze video verwijderd of niet beschikbaar is. Controleer of de video openbaar is."
+            elif "requested format is not available" in lowered or "no video formats found" in lowered or "no playable media formats" in lowered or "format is not available" in lowered:
+                safe_message = "YouTube gaf bij deze speler geen bruikbare videostream terug. SmartDesk probeert meerdere openbare spelers; probeer het opnieuw of gebruik een andere openbare video."
             else:
                 # Do not mislabel infrastructure, PO-token, dependency or parser
                 # failures as a private video. Keep the user-facing reason useful.
