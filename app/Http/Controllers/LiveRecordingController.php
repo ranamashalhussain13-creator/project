@@ -12,9 +12,9 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class LiveRecordingController extends Controller
 {
-    private const ACCOUNTS = ['knock1knock', 'emyii', 'cutefacebigass', 'cleopatra_sinns', 'bamby_baby', 'wasianbby', 'miaside', 'ricasashaa', 'julesxdann', 'leo_kitty', 'dellris', 'ms_dira'];
+    private const ACCOUNTS = ['knock1knock', 'emyii', 'cutefacebigass', 'cleopatra_sinns', 'bamby_baby', 'wasianbby', 'miaside', 'ricasashaa', 'julesxdann', 'leo_kitty', 'dellris', 'ms_dira', 'villanelle_l'];
 
-    private const MONITORED_ACCOUNTS = ['knock1knock', 'emyii', 'cutefacebigass', 'cleopatra_sinns', 'bamby_baby', 'wasianbby', 'miaside', 'ricasashaa', 'julesxdann', 'leo_kitty', 'ms_dira'];
+    private const MONITORED_ACCOUNTS = ['knock1knock', 'emyii', 'cutefacebigass', 'cleopatra_sinns', 'bamby_baby', 'wasianbby', 'miaside', 'ricasashaa', 'julesxdann', 'leo_kitty', 'ms_dira', 'villanelle_l'];
 
     /** Only the existing SmartDesk admin account may access this controller. */
     private function requireAdmin(): void
