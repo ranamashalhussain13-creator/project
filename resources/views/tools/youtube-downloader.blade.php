@@ -225,6 +225,14 @@
  .ytd-info article{min-height:0}
 }
 
+
+/* Platform identity: visible official YouTube mark on the dark Mashal Studio surface */
+.ytd-platformbar{display:flex;align-items:center;justify-content:center;gap:16px;width:max-content;max-width:100%;margin:0 auto 28px;padding:11px 16px;border:1px solid rgba(201,154,105,.24);border-radius:13px;background:linear-gradient(135deg,rgba(45,34,25,.92),rgba(25,20,16,.96));box-shadow:0 12px 30px rgba(0,0,0,.18)}
+.ytd-platformbar .ytd-platform{display:flex;align-items:center}
+.ytd-platformbar svg{display:block;width:112px;height:28px}
+.ytd-platformbar .ytd-brand-tags{display:flex;gap:7px}
+.ytd-platformbar .ytd-brand-tags span{padding:6px 9px;border:1px solid rgba(222,185,145,.23);border-radius:6px;background:rgba(255,255,255,.045);color:#e0c6a9;font-size:9px;font-weight:850;letter-spacing:.05em}
+@media(max-width:420px){.ytd-platformbar{gap:10px;padding:9px 11px;margin-bottom:22px}.ytd-platformbar svg{width:92px}.ytd-platformbar .ytd-brand-tags{gap:4px}.ytd-platformbar .ytd-brand-tags span{padding:5px 6px;font-size:8px}}
 </style>
 @endpush
 
@@ -232,7 +240,7 @@
 
 <main class="ytd-page"><div class="ytd-wrap">
 <div class="ytd-platformbar" aria-label="YouTube downloader">
- <div class="ytd-platform"><svg viewBox="0 0 120 28" role="img" aria-label="YouTube" xmlns="http://www.w3.org/2000/svg"><path fill="#ff0033" d="M29.5 5.2c-.4-1.6-1.7-2.8-3.3-3.2C23.3 1.2 14 1.2 14 1.2s-9.3 0-12.2.8C.2 2.4-1.1 3.6-1.5 5.2-2.3 8.1-2.3 14-2.3 14s0 5.9.8 8.8c.4 1.6 1.7 2.8 3.3 3.2 2.9.8 12.2.8 12.2.8s9.3 0 12.2-.8c1.6-.4 2.9-1.6 3.3-3.2.8-2.9.8-8.8.8-8.8s0-5.9-.8-8.8" transform="translate(4 0) scale(.92)"/><path fill="#fff" d="M13 8.2v11.6L22.5 14z"/><text x="34" y="20" fill="#28323a" font-family="Arial,sans-serif" font-size="17" font-weight="700">YouTube</text></svg></div>
+ <div class="ytd-platform"><svg viewBox="0 0 120 28" role="img" aria-label="YouTube" xmlns="http://www.w3.org/2000/svg"><path fill="#ff0033" d="M29.5 5.2c-.4-1.6-1.7-2.8-3.3-3.2C23.3 1.2 14 1.2 14 1.2s-9.3 0-12.2.8C.2 2.4-1.1 3.6-1.5 5.2-2.3 8.1-2.3 14-2.3 14s0 5.9.8 8.8c.4 1.6 1.7 2.8 3.3 3.2 2.9.8 12.2.8 12.2.8s9.3 0 12.2-.8c1.6-.4 2.9-1.6 3.3-3.2.8-2.9.8-8.8.8-8.8s0-5.9-.8-8.8" transform="translate(4 0) scale(.92)"/><path fill="#fff" d="M13 8.2v11.6L22.5 14z"/><text x="34" y="20" fill="#ffffff" font-family="Arial,sans-serif" font-size="17" font-weight="700">YouTube</text></svg></div>
  <div class="ytd-brand-tags"><span>MP4</span><span>MP3</span><span>HD · 4K*</span></div>
 </div>
 <header class="ytd-hero"><div class="ytd-pill">MASHAL STUDIO · CREATIVE TOOLS</div><h1 class="ytd-title">Your video.<br><span>Your quality.</span></h1><p class="ytd-sub">Een rustige, premium plek om openbare videolinks te analyseren en beschikbare video- of audioformaten te kiezen.</p></header>
@@ -293,21 +301,6 @@
 </div></main>
 @endsection
 
-.ytd-brandbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 auto 34px;padding:13px 17px;border:1px solid #dfe5e8;border-radius:9px;background:#fff;box-shadow:0 2px 8px rgba(27,48,60,.045)}
-.ytd-brand{display:inline-flex;align-items:center;gap:10px;color:#26343d;text-decoration:none}
-.ytd-brand-mark{display:grid;place-items:center;width:39px;height:39px;border-radius:10px;background:linear-gradient(145deg,#29221d,#70513a);color:#f3d4b0;font-size:19px;font-weight:900;box-shadow:inset 0 1px 0 #ffffff35}
-.ytd-brand strong,.ytd-brand small{display:block}.ytd-brand strong{font-size:14px;line-height:1.2}.ytd-brand small{margin-top:4px;color:#849198;font-size:8px;font-weight:800;letter-spacing:.15em}
-.ytd-platform{display:flex;align-items:center}.ytd-platform svg{display:block;width:112px;height:27px}
-.ytd-brand-tags{display:flex;gap:7px}.ytd-brand-tags span{padding:6px 9px;border:1px solid #e1e7ea;border-radius:4px;background:#f7f9fa;color:#61717a;font-size:9px;font-weight:800;letter-spacing:.04em}
-@media(max-width:520px){.ytd-brandbar{gap:9px;padding:10px 11px;margin-bottom:24px}.ytd-brand-mark{width:34px;height:34px}.ytd-brand strong{font-size:12px}.ytd-brand small{font-size:7px}.ytd-platform svg{width:82px}.ytd-brand-tags{gap:4px}.ytd-brand-tags span{padding:5px 6px;font-size:8px}}
-@media(max-width:360px){.ytd-brand-tags span:last-child{display:none}}
-
-.ytd-platformbar{display:flex;align-items:center;justify-content:center;gap:18px;width:max-content;max-width:100%;margin:0 auto 28px;padding:10px 16px;border:1px solid rgba(201,154,105,.2);border-radius:12px;background:rgba(255,255,255,.035)}
-.ytd-platformbar .ytd-platform{display:flex;align-items:center}.ytd-platformbar svg{display:block;width:104px;height:25px}
-.ytd-platformbar .ytd-brand-tags{display:flex;gap:7px}.ytd-platformbar .ytd-brand-tags span{padding:6px 9px;border:1px solid rgba(222,185,145,.2);border-radius:6px;background:rgba(255,255,255,.04);color:#cdb79f;font-size:9px;font-weight:800;letter-spacing:.04em}
-.studio-skip-link{position:fixed!important;left:18px!important;top:10px!important;transform:translateY(-200%)!important;z-index:99999!important}
-.studio-skip-link:focus{transform:translateY(0)!important}
-@media(max-width:420px){.ytd-platformbar{gap:10px;padding:8px 11px;margin-bottom:22px}.ytd-platformbar svg{width:88px}.ytd-platformbar .ytd-brand-tags{gap:4px}.ytd-platformbar .ytd-brand-tags span{padding:5px 6px;font-size:8px}}
 
 @push('scripts')
 <script>
