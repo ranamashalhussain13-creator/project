@@ -82,9 +82,11 @@ def extract_info(url):
 
     client_sets = [
         ["mweb", "tv", "web_safari"],
+        ["ios", "mweb"],
+        ["tv"],
         ["mweb", "tv"],
-        ["mweb"],
         ["web_safari"],
+        ["web"],
         None,
     ]
     last_error = None
@@ -146,6 +148,11 @@ def extract_info(url):
                 or "forbidden" in message
                 or "no video formats found" in message
                 or "no playable media formats" in message
+                or "video unavailable" in message
+                or "video is unavailable" in message
+                or "has been removed" in message
+                or "private video" in message
+                or "video is private" in message
             )
             if not retryable:
                 raise
@@ -332,7 +339,7 @@ def download(url, mode, quality, directory):
 
     # YouTube exposes different formats and token requirements per player.
     # Try modern public clients in turn; never use login cookies or private access.
-    client_sets = [["mweb", "tv", "web_safari"], ["mweb", "tv"], ["mweb"], ["web_safari"], None]
+    client_sets = [["mweb", "tv", "web_safari"], ["ios", "mweb"], ["tv"], ["mweb", "tv"], ["web_safari"], ["web"], None]
     last_error = None
     network_block_error = None
     last_attempt = "onbekende speler"
@@ -402,6 +409,11 @@ def download(url, mode, quality, directory):
                     or "no video formats found" in message
                     or "format is not available" in message
                     or "requested format not available" in message
+                    or "video unavailable" in message
+                    or "video is unavailable" in message
+                    or "has been removed" in message
+                    or "private video" in message
+                    or "video is private" in message
                 )
                 # YouTube's UNPLAYABLE response is client-specific in some
                 # cases. Treat this like a player/format mismatch and continue
