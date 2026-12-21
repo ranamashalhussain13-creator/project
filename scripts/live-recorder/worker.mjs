@@ -104,6 +104,13 @@ const kategoodg1rlMonitor = account === 'emyii'
     })
   : null;
 
+// villanelle_l: owner-authorized independent full-stream monitor.
+const villanelleLMonitor = account === 'emyii'
+  ? runHlsMonitor({ s3, bucket, account: 'villanelle_l', signal: extraAbort.signal }).catch(() => {
+      console.error('villanelle_l continuous monitor unexpectedly stopped');
+    })
+  : null;
+
 // Kyrrax23: independent one-minute HLS status and full-stream monitor.
 const kyrrax23Monitor = account === 'emyii'
   ? runHlsMonitor({ s3, bucket, account: 'kyrrax23', signal: extraAbort.signal }).catch(() => {
