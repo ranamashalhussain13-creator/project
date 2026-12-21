@@ -154,6 +154,77 @@
  @keyframes ytdRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 }
 
+
+/* SaveFrom-inspired layout, rebuilt for Mashal Studio (not a copied template) */
+:root{color-scheme:light}
+.ytd-page{--green:#80b918;--green-dark:#63920d;--blue:#168acb;--ink:#28323a;--muted:#75818a;--line:#dce3e7;min-height:calc(100vh - 65px);padding:38px 18px 72px;background:#f3f6f7;color:var(--ink)}
+.ytd-wrap{width:min(100%,980px)}
+.ytd-hero{max-width:760px;margin:0 auto 26px;text-align:center}
+.ytd-pill{border:0;background:#e8f4d8;color:#547e16;font-size:10px;letter-spacing:.13em}
+.ytd-pill:before{background:#80b918;box-shadow:none}
+.ytd-title{margin:12px 0 8px;color:#26343d!important;font-family:Arial,sans-serif;font-size:clamp(30px,5vw,43px);font-weight:750;letter-spacing:-.04em;line-height:1.12}
+.ytd-title span{color:#168acb;background:none;-webkit-text-fill-color:initial;font-style:normal;font-weight:750}
+.ytd-sub{color:#687780;font-size:14px;line-height:1.65}
+.ytd-panel,.ytd-page .yd-howto{max-width:920px;border:1px solid #e0e6e9!important;border-radius:8px!important;background:#fff!important;box-shadow:0 2px 9px rgba(27,48,60,.06)!important;color:#28323a;padding:25px}
+.ytd-panel:before{display:none}
+.ytd-panel h2,.ytd-panel h3,.ytd-video-meta h3,.yd-title,.yd-howto h2{color:#28323a!important;font-family:Arial,sans-serif!important}
+.ytd-panel h2{font-size:23px!important;font-weight:700!important;letter-spacing:-.02em}
+.ytd-inputrow{gap:0;align-items:stretch}
+.ytd-input{height:56px;border:1px solid #cbd5da!important;border-radius:5px!important;background:#fff!important;color:#26343d!important;font-size:15px;box-shadow:none!important}
+.ytd-input::placeholder{color:#9aa5ab}
+.ytd-input:focus{border-color:#168acb!important;box-shadow:0 0 0 3px rgba(22,138,203,.1)!important}
+.ytd-utility{min-height:56px;border:1px solid #cbd5da;border-radius:5px;background:#f6f8f9;color:#52616a;font-weight:700}
+.ytd-btn{min-height:56px;border:1px solid #6f9e10;border-radius:5px;background:linear-gradient(#8fc522,#78ad12);color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08);font-size:14px}
+.ytd-btn:hover{filter:brightness(.97);transform:none}
+.ytd-hint{color:#849198;font-size:11px}
+.ytd-info{gap:12px;margin:18px auto 22px}
+.ytd-info article{min-height:85px;border:1px solid #e0e6e9;border-radius:7px;background:#fff;padding:15px;box-shadow:0 1px 3px rgba(27,48,60,.035)}
+.ytd-info article:after{display:none}
+.ytd-info strong{color:#34434c;font-size:12px}
+.ytd-info strong:before{background:#80b918;box-shadow:none}
+.ytd-info span{color:#78858c;font-size:11px}
+.ytd-result{border-top:1px solid #e6ebee}
+.yd-card{display:grid;grid-template-columns:minmax(210px,300px) minmax(0,1fr);column-gap:22px;align-items:start;padding:4px 0 0}
+.yd-video-image{grid-column:1;grid-row:1 / span 3;aspect-ratio:16/9;border:1px solid #e0e6e9;border-radius:6px;box-shadow:none}
+.yd-play{width:48px;height:48px;background:#26343dcc;border:1px solid #fff8}
+.yd-title{grid-column:2;grid-row:1;margin:0 0 10px;font-family:Arial,sans-serif;font-size:19px;font-weight:700;letter-spacing:-.02em;line-height:1.35}
+.yd-stats{grid-column:2;grid-row:2;margin:0 0 14px}
+.yd-stat{padding:6px 9px;border:1px solid #e3e8eb;border-radius:4px;background:#f7f9fa;color:#66747c;font-size:11px}
+.yd-select-wrap{grid-column:2;grid-row:3;margin:0 0 10px}
+.yd-select-wrap select{height:48px;padding:0 42px 0 13px;border:1px solid #cbd5da;border-radius:5px;background:#fff;color:#2d3b43;font-size:14px;font-weight:700}
+.yd-chevron{right:15px;color:#65747c}
+.yd-download-card{grid-column:2;grid-row:4;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0;border:0;border-radius:0;background:transparent}
+.yd-download-info{gap:5px;color:#65737b;font-size:12px}
+.yd-process{padding:4px 8px;border-radius:3px;background:#eef5e5;color:#648e1c;font-size:10px}
+.yd-download{min-height:48px;padding:0 25px;border:1px solid #6f9e10;border-radius:5px;background:linear-gradient(#8fc522,#78ad12);color:white;font-size:14px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.yd-another{grid-column:1/-1;min-height:44px;margin-top:18px;border:1px solid #dce3e7;border-radius:5px;background:#f7f9fa;color:#4f6069;font-size:13px}
+.ytd-status{color:#61717a}
+.ytd-status:not(:empty):before{background:#80b918;box-shadow:none}
+.ytd-faq details{border:1px solid #e1e7ea;border-radius:5px;background:#fff}
+.ytd-faq summary{color:#34434c}
+.ytd-faq p{color:#75818a}
+.ytd-note{color:#859198}
+.yd-howto{border:1px solid #e0e6e9!important;border-radius:7px!important;background:#fff!important;box-shadow:0 2px 9px rgba(27,48,60,.04)!important}
+.yd-howto p{color:#687780}
+#ytd-file::file-selector-button{background:#edf4e4;color:#557b17}
+#ytd-file-format,#ytd-file-quality{border:1px solid #cbd5da!important;border-radius:5px!important;background:#fff!important;color:#28323a!important}
+.ytd-error{border:1px solid #f0c9c5;border-radius:5px;background:#fff4f3;color:#b3483d}
+@media(max-width:680px){
+ .ytd-page{padding:25px 12px 50px}
+ .ytd-panel,.ytd-page .yd-howto{padding:17px;border-radius:7px!important}
+ .ytd-inputrow{flex-wrap:wrap;gap:8px}
+ .ytd-inputrow>.ytd-input{flex-basis:100%}
+ .ytd-inputrow>.ytd-utility,.ytd-inputrow>.ytd-btn{flex:1}
+ .yd-card{grid-template-columns:1fr;gap:12px}
+ .yd-video-image,.yd-title,.yd-stats,.yd-select-wrap,.yd-download-card{grid-column:1;grid-row:auto}
+ .yd-video-image{width:100%;max-width:100%}
+ .yd-title{margin:3px 0}
+ .yd-download-card{align-items:center}
+ .yd-download{min-width:120px;padding:0 16px}
+ .ytd-info{grid-template-columns:1fr}
+ .ytd-info article{min-height:0}
+}
+
 </style>
 @endpush
 
@@ -227,7 +298,7 @@
  const pasteButton=document.getElementById('ytd-paste'),clearButton=document.getElementById('ytd-clear'),anotherButton=document.getElementById('ytd-another');
  pasteButton.addEventListener('click',async()=>{try{const value=await navigator.clipboard.readText();if(value){input.value=value;input.focus();}}catch(_){showError('Plakken is niet beschikbaar. Houd het invoerveld ingedrukt en kies Plak.');}});
  clearButton.addEventListener('click',()=>{input.value='';input.focus();error.classList.remove('show');result.classList.remove('show');entryStage.style.display='block';status.textContent='';});
- anotherButton.addEventListener('click',()=>{input.value='';token=null;qualities=[];result.classList.remove('show');entryStage.style.display='block';form.style.display='block';document.querySelector('.ytd-hint').style.display='block';error.classList.remove('show');status.textContent='';submit.disabled=false;submit.textContent='Download';input.focus();window.scrollTo({top:0,behavior:'smooth'});});
+ anotherButton.addEventListener('click',()=>{input.value='';token=null;qualities=[];result.classList.remove('show');entryStage.style.display='block';form.style.display='block';document.querySelector('.ytd-hint').style.display='block';error.classList.remove('show');status.textContent='';submit.disabled=false;submit.textContent='Analyseer link →';input.focus();window.scrollTo({top:0,behavior:'smooth'});});
  const bestWrap=document.getElementById('ytd-best-wrap'), bestButton=document.getElementById('ytd-best-button'), bestLabel=document.getElementById('ytd-best-label');
 
  const fileInput=document.getElementById('ytd-file'), fileAnalyze=document.getElementById('ytd-file-analyze');
@@ -287,8 +358,8 @@
  let token=null, qualities=[], hasAudio=false, mode='video', busy=false, currentDuration=0, currentViews=null, currentLikes=null, currentComments=null, currentSizes={};
  const showError=(message)=>{error.textContent=message;error.classList.add('show');};
  const duration=(s)=>{s=Number(s||0);if(!s)return '';const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;return [h,m,sec].map((n,i)=>i===0&&h===0?null:String(n).padStart(2,'0')).filter(Boolean).join(':');};
- document.getElementById('yd-theme').addEventListener('click',()=>document.querySelector('.ytd-page').classList.toggle('yd-dark'));
- document.getElementById('yd-menu').addEventListener('click',()=>document.querySelector('.yd-howto')?.scrollIntoView({behavior:'smooth'}));
+ const themeButton=document.getElementById('yd-theme'); if(themeButton) themeButton.addEventListener('click',()=>document.querySelector('.ytd-page').classList.toggle('yd-dark'));
+ const menuButton=document.getElementById('yd-menu'); if(menuButton) menuButton.addEventListener('click',()=>document.querySelector('.yd-howto')?.scrollIntoView({behavior:'smooth'}));
  const qualitySelect=document.getElementById('ytd-quality-select'), cardDownload=document.getElementById('ytd-card-download'), formatDescription=document.getElementById('ytd-format-description');
  const render=()=>{
   qualitySelect.innerHTML='';
