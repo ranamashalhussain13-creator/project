@@ -72,7 +72,7 @@
 
     <section class="live-automatic" aria-label="Status automatische opname">
         <h2>{{ __("Automatische opname: worker niet bevestigd") }}</h2>
-        <p>SmartDesk toont de status van de ingestelde Chaturbate-accounts, waaronder <strong>cleopatra_sinns</strong>. Een zichtbare accountkaart bevestigt op zichzelf nog niet dat de opnameworker actief is of dat een MP4 is opgeslagen. De recorderstatus wordt afzonderlijk gecontroleerd; pas een bevestigde opname en opgeslagen MP4 gelden als bewijs van een werkende opname.</p>
+        <p>SmartDesk toont de status van de ingestelde Chaturbate-accounts, waaronder <strong>cleopatra_sinns</strong> en <strong>villanelle_l</strong>. Een zichtbare accountkaart bevestigt op zichzelf nog niet dat de opnameworker actief is of dat een MP4 is opgeslagen. De recorderstatus wordt afzonderlijk gecontroleerd; pas een bevestigde opname en opgeslagen MP4 gelden als bewijs van een werkende opname.</p>
         <div class="live-automatic-facts">
             <span>{{ __("Statusweergave ververst: 15 sec.") }}</span>
             <span>{{ __("Opnameworker: niet bevestigd") }}</span>
