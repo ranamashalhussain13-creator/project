@@ -70,6 +70,15 @@
         <p>Bekijk de statuscontrole en beheer MP4-bestanden in je privéarchief. De statuscontrole is geen opnameworker: er wordt alleen automatisch opgenomen als een afzonderlijke, actieve recorderworker correct is ingericht en draait.</p>
     </div>
 
+    <section aria-label="Vast account" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px 22px;margin:0 0 20px;background:#211b16;border:2px solid #b98a52;border-radius:16px;color:#fff;">
+        <div>
+            <div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#d9b78e;font-weight:800;margin-bottom:5px;">JOUW CHaturbate-account</div>
+            <div style="font-size:22px;font-weight:850;line-height:1.2;">@villanelle_l</div>
+            <div style="font-size:13px;color:#d7c8b8;margin-top:5px;">Vast toegevoegd aan SmartDesk Live · blijft zichtbaar wanneer offline</div>
+        </div>
+        <a href="https://chaturbate.com/villanelle_l/" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;padding:11px 16px;border-radius:10px;background:#b98a52;color:#17120e;text-decoration:none;font-weight:800;">Open Chaturbate ↗</a>
+    </section>
+
     <section class="live-automatic" aria-label="Status automatische opname">
         <h2>{{ __("Automatische opname: worker niet bevestigd") }}</h2>
         <p>SmartDesk toont de status van de ingestelde Chaturbate-accounts, waaronder <strong>cleopatra_sinns</strong> en <strong>villanelle_l</strong>. Een zichtbare accountkaart bevestigt op zichzelf nog niet dat de opnameworker actief is of dat een MP4 is opgeslagen. De recorderstatus wordt afzonderlijk gecontroleerd; pas een bevestigde opname en opgeslagen MP4 gelden als bewijs van een werkende opname.</p>
