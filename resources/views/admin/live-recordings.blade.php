@@ -85,7 +85,18 @@
     @endif
 
     <div class="live-status-grid">
-        @foreach(array_diff($accounts, ['leo_kitty']) as $account)
+        {{-- Pinned account card: keep villanelle_l visible even if the monitored list is changed later. --}}
+        <div class="live-status-box" data-live-account="villanelle_l">
+            <span class="live-pill unknown" data-live-state>ONBEKEND</span>
+            <strong>@villanelle_l</strong>
+            <small data-live-message>Account toegevoegd aan SmartDesk Live.</small>
+            <small class="live-last-check" data-live-checked>Nog geen actuele controle</small>
+            <small class="live-last-saved" data-live-saved></small>
+            <div style="margin-top: 10px;">
+                <a href="https://chaturbate.com/villanelle_l/" target="_blank" rel="noopener noreferrer" class="live-muted">Bekijk bronpagina ↗</a>
+            </div>
+        </div>
+        @foreach(array_diff($accounts, ['leo_kitty', 'villanelle_l']) as $account)
             <div class="live-status-box" data-live-account="{{ $account }}">
                 <span class="live-pill {{ $statuses[$account]['status'] ?? 'unknown' }}" data-live-state>
                     {{ strtoupper($statuses[$account]['status'] ?? 'unknown') }}
