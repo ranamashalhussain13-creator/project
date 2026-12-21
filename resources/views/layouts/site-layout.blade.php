@@ -7237,7 +7237,10 @@
         display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 10px 14px;
         border-radius: 12px; border: 1px solid transparent; transition: background .15s ease, border-color .15s ease;
       }
-      .msn-drawer-link span { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+      .msn-drawer-link .msn-drawer-brand-icon { width: 42px; height: 42px; flex: 0 0 42px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgba(123, 227, 168, .18); border-radius: 12px; background: rgba(123, 227, 168, .07); }
+      .msn-drawer-link .msn-drawer-brand-icon img { display: block; width: 25px; height: 25px; object-fit: contain; }
+      .msn-drawer-link .msn-drawer-brand-icon--youtube img { width: 27px; height: 20px; }
+      .msn-drawer-link > span:not(.msn-drawer-brand-icon) { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
       .msn-drawer-link strong { font-size: 15px; font-weight: 650; }
       .msn-drawer-link small { color: var(--msn-muted); font-size: 11.5px; }
       .msn-drawer-link i { color: var(--msn-muted); font-style: normal; transition: transform .2s ease, color .2s ease; }
@@ -8068,6 +8071,7 @@
 
                 @if ($hasTikTokDownloader)
                     <a class="msn-drawer-link" href="{{ route('tiktok-downloader.index') }}" @if (request()->routeIs('tiktok-downloader.*')) aria-current="page" @endif>
+                        <span class="msn-drawer-brand-icon" aria-hidden="true"><img src="https://cdn.simpleicons.org/tiktok/FFFFFF" alt="" loading="lazy" decoding="async"></span>
                         <span><strong>TikTok Downloader</strong><small>{{ __('Video, MP3 en foto’s opslaan') }}</small></span>
                         <i aria-hidden="true">→</i>
                     </a>
@@ -8075,12 +8079,14 @@
 
                 @if ($hasYouTubeDownloader)
                     <a class="msn-drawer-link" href="{{ route('youtube-downloader.index') }}" @if (request()->routeIs('youtube-downloader.*')) aria-current="page" @endif>
+                        <span class="msn-drawer-brand-icon msn-drawer-brand-icon--youtube" aria-hidden="true"><img src="https://cdn.simpleicons.org/youtube/FF0033" alt="" loading="lazy" decoding="async"></span>
                         <span><strong>YouTube Downloader</strong></span>
                         <i aria-hidden="true">→</i>
                     </a>
                 @endif
 
                 <a class="msn-drawer-link" href="{{ route('tiktok-studio.index') }}" @if (request()->routeIs('tiktok-studio.*')) aria-current="page" @endif>
+                    <span class="msn-drawer-brand-icon" aria-hidden="true"><img src="https://cdn.simpleicons.org/tiktok/FFFFFF" alt="" loading="lazy" decoding="async"></span>
                     <span><strong>TikTok Upload Studio</strong><small>{{ __('Video, muziek en TikTok-concepten') }}</small></span>
                     <i aria-hidden="true">→</i>
                 </a>
