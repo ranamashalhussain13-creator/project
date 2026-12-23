@@ -95,29 +95,6 @@
 .ms-intel-post-data .ms-intel-poststats span{display:flex;flex-direction:column;gap:3px;font-size:9px}
 .ms-intel-post-data .ms-intel-poststats b{font-size:13px;font-variant-numeric:tabular-nums}
 @media(max-width:520px){.ms-intel-post-data{padding:9px}.ms-intel-post-data .ms-intel-poststats{gap:4px}.ms-intel-post-data .ms-intel-poststats span{font-size:8px}.ms-intel-post-data .ms-intel-poststats b{font-size:11px}}
-
-/* Mobile video-card correction: one live metric surface, readable 2x2 stats */
-.ms-intel-post-dual{display:block!important;gap:0!important}
-.ms-intel-post-data:not(.is-live){display:none!important}
-.ms-intel-post-data.is-live{padding:10px!important;border:1px solid rgba(56,217,255,.22)!important;border-radius:13px!important;background:linear-gradient(135deg,rgba(56,217,255,.07),rgba(139,124,255,.07))!important}
-.ms-intel-post-data-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:6px!important;flex-wrap:wrap!important;font-size:8px!important;line-height:1.35!important}
-.ms-intel-post-data .ms-intel-poststats,
-.ms-intel-poststats{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px 12px!important;align-items:start!important}
-.ms-intel-post-data .ms-intel-poststats span,
-.ms-intel-poststats span{display:flex!important;flex-direction:column!important;min-width:0!important;gap:3px!important;white-space:nowrap!important;color:#9da8bd!important;font-size:9px!important;line-height:1.2!important;letter-spacing:0!important;overflow:hidden!important}
-.ms-intel-post-data .ms-intel-poststats b,
-.ms-intel-poststats b{display:block!important;min-width:0!important;margin:0!important;color:#f4f6ff!important;font-size:clamp(11px,3vw,14px)!important;line-height:1.25!important;font-weight:800!important;letter-spacing:-.035em!important;font-variant-numeric:tabular-nums!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
-.ms-intel-live-state{font-size:9px!important;line-height:1.4!important}
-@media(max-width:600px){
- .ms-intel-posts{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
- .ms-intel-postbody{padding:9px!important}
- .ms-intel-poststats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px 10px!important}
- .ms-intel-poststats span{font-size:8px!important}
- .ms-intel-poststats b{font-size:12px!important}
- .ms-intel-post-data{padding:9px!important}
- .ms-intel-post-data .ms-intel-poststats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px 10px!important}
-}
-
 </style>
 @endonce
 
