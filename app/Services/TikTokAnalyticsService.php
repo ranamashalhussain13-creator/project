@@ -325,6 +325,42 @@ class TikTokAnalyticsService
                 foreach ($node as $child) if (is_array($child)) $stack[] = $child;
             }
 
+            // TikTok's server-rendered profile page frequently omits the post feed.
+            // Supplement it with the read-only public TikWM profile feed, then
+            // normalize the same public post fields used by the dashboard.
+            if (count($posts) < 30) {
+                foreach ($this->mirrorUserPosts($username) as $mirrorPost) {
+                    $id = (string) ($mirrorPost['id'] ?? '');
+                    if (!preg_match('/^[0-9]{15,22}$/', $id) || isset($posts[$id])) {
+                        continue;
+                    }
+                    $caption = trim((string) ($mirrorPost['caption'] ?? ''));
+                    preg_match_all('/#[\\p{L}\\p{N}_.]+/u', $caption, $tagMatches);
+                    $views = $this->number($mirrorPost['views'] ?? null);
+                    $likes = $this->number($mirrorPost['likes'] ?? null);
+                    $comments = $this->number($mirrorPost['comments'] ?? null);
+                    $shares = $this->number($mirrorPost['shares'] ?? null);
+                    if ($views === null && $likes === null && $comments === null && $shares === null) {
+                        continue;
+                    }
+                    $posts[$id] = [
+                        'id' => $id,
+                        'url' => 'https://www.tiktok.com/@'.rawurlencode($username).'/video/'.$id,
+                        'caption' => $caption,
+                        'thumbnail' => $mirrorPost['thumbnail'] ?? null,
+                        'views' => $views,
+                        'likes' => $likes,
+                        'comments' => $comments,
+                        'shares' => $shares,
+                        'published_at' => $this->number($mirrorPost['published_at'] ?? null),
+                        'hashtags' => array_values(array_unique($tagMatches[0] ?? [])),
+                        'engagement_rate' => $views > 0 && $likes !== null && $comments !== null && $shares !== null
+                            ? round((($likes + $comments + $shares) / $views) * 100, 2) : null,
+                        'source' => 'TikWM publieke videofeed',
+                    ];
+                }
+            }
+
             $posts = array_values($posts);
             usort($posts, fn ($left, $right) => ($right['published_at'] ?? 0) <=> ($left['published_at'] ?? 0));
             $posts = array_slice($posts, 0, 30);
@@ -693,7 +729,13 @@ class TikTokAnalyticsService
                         }
                         if ($views !== null && $published > 1577836800 && $published <= time() + 86400) {
                             $posts[$id] = [
-                                'id' => $id, 'views' => $views,
+                                'id' => $id,
+                                'views' => $views,
+                                'likes' => $this->number($video['digg_count'] ?? $video['diggCount'] ?? $statistics['diggCount'] ?? $statistics['digg_count'] ?? $statistics['likeCount'] ?? null),
+                                'comments' => $this->number($video['comment_count'] ?? $video['commentCount'] ?? $statistics['commentCount'] ?? $statistics['comment_count'] ?? null),
+                                'shares' => $this->number($video['share_count'] ?? $video['shareCount'] ?? $statistics['shareCount'] ?? $statistics['share_count'] ?? null),
+                                'caption' => (string) ($video['title'] ?? $video['desc'] ?? $video['description'] ?? ''),
+                                'thumbnail' => $video['cover'] ?? $video['origin_cover'] ?? $video['originCover'] ?? $video['cover_url'] ?? null,
                                 'published_at' => $published,
                                 'source' => 'TikWM publieke videofeed',
                                 'date_estimated' => $dateEstimated,
