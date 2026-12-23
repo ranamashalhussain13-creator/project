@@ -258,23 +258,42 @@ def main():
                 "stats_url": None,
                 "stats_status": None,
                 "user_id": None,
+                "json_candidates": [],
             }
 
             def on_response(resp):
                 try:
                     url = resp.url
+                    if not (200 <= resp.status < 300):
+                        return
+
+                    # Livecounts has changed its internal stats URL/response
+                    # shape over time. Capture JSON responses from the page,
+                    # not only the old hard-coded /user/stats/{id} endpoint.
+                    content_type = str(resp.headers.get("content-type", "")).lower()
+                    if "json" not in content_type and "/user/stats/" not in url.lower():
+                        return
+
+                    payload = resp.json()
+                    if not isinstance(payload, (dict, list)):
+                        return
+
+                    captured["json_candidates"].append({
+                        "url": url,
+                        "status": resp.status,
+                        "payload": payload,
+                    })
 
                     if "/user/stats/" in url.lower():
                         captured["stats_url"] = url
                         captured["stats_status"] = resp.status
                         captured["user_id"] = extract_user_id_from_stats_url(url)
-
-                        # Ignore 429/error bodies. Keep listening because the
-                        # provider page itself may retry.
-                        if 200 <= resp.status < 300:
-                            payload = resp.json()
-                            if isinstance(payload, dict):
-                                captured["stats"] = payload
+                        captured["stats"] = payload
+                    elif captured.get("stats") is None:
+                        # Keep the latest JSON response as a fallback candidate.
+                        captured["stats"] = payload
+                        captured["stats_url"] = url
+                        captured["stats_status"] = resp.status
                 except Exception:
                     pass
 
@@ -317,23 +336,35 @@ def main():
                     pass
 
             def pick(d, *keys):
-                if not isinstance(d, dict):
-                    return None
+                wanted = {str(key).lower() for key in keys}
+                queue = [d]
+                visited = 0
 
-                for key in keys:
-                    if key in d:
-                        val = clean_number(d.get(key))
-                        if val is not None:
-                            return val
+                # Provider response schemas vary; search nested dict/list
+                # payloads recursively while preferring the named metric keys.
+                while queue and visited < 5000:
+                    current = queue.pop(0)
+                    visited += 1
 
-                for container in ("data", "stats", "user", "counts"):
-                    nested = d.get(container)
-                    if isinstance(nested, dict):
-                        for key in keys:
-                            if key in nested:
-                                val = clean_number(nested.get(key))
-                                if val is not None:
-                                    return val
+                    if isinstance(current, dict):
+                        for key, value in current.items():
+                            if str(key).lower() in wanted:
+                                number = clean_number(value)
+                                if number is not None:
+                                    return number
+
+                        for key, value in current.items():
+                            if str(key).lower() in ("bottomodos", "bottom_odos") and isinstance(value, list):
+                                for index, item in enumerate(value):
+                                    if index < len(keys):
+                                        number = clean_number(item)
+                                        if number is not None:
+                                            return number
+                            if isinstance(value, (dict, list)):
+                                queue.append(value)
+
+                    elif isinstance(current, list):
+                        queue.extend(value for value in current if isinstance(value, (dict, list)))
 
                 return None
 
@@ -422,6 +453,10 @@ def main():
                 if isinstance(stats_payload, dict)
                 else []
             )
+            debug["json_candidate_count"] = len(captured.get("json_candidates", []))
+            debug["json_candidate_urls"] = [
+                item.get("url") for item in captured.get("json_candidates", [])[-12:]
+            ]
             debug["body_prefix"] = body_text[:1000]
             debug["stage"] = "parsed"
 
