@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\TikTokAnalyticsService;
 use App\Services\TikTokVideoStatsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
