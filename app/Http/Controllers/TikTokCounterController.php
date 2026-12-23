@@ -214,6 +214,29 @@ class TikTokCounterController extends Controller
             ->header('Expires', '0');
     }
 
+
+    public function followerAnalysis(
+        string $username,
+        TikTokAnalyticsService $analytics,
+        TikTokVideoStatsService $service
+    ): JsonResponse {
+        try {
+            $resolved = $service->resolveTikTokUsername($username);
+            $analysis = $analytics->profile($resolved['username'], $service);
+
+            return $this->noStore(response()->json([
+                'success' => true,
+                'analysis' => $analysis,
+            ]));
+        } catch (Throwable $e) {
+            report($e);
+            return $this->noStore(response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 502));
+        }
+    }
+
     public function followerCards(
         string $username,
         TikTokVideoStatsService $service
