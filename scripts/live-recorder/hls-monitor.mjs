@@ -63,7 +63,7 @@ function classifyFfmpegIssue(value) {
 
 export async function reportHlsStatus({ s3, bucket, account, state, message, lastSaved = null }) {
   const checked_at = new Date().toISOString();
-  const ingestBase = process.env.LIVE_RECORDER_URL?.replace(/\/$/, '');
+  // LIVE_RECORDER_URL may be configured as either the app origin or an origin ending in /api.\n  // Laravel's api.php routes already receive the /api prefix, so normalize it exactly once.\n  const configuredBase = process.env.LIVE_RECORDER_URL?.trim().replace(/\\/+$/, '');\n  const ingestBase = configuredBase?.replace(/\\/api$/i, '');
   const ingestSecret = process.env.LIVE_RECORDER_SECRET;
   if (ingestBase && ingestSecret) {
     try {
