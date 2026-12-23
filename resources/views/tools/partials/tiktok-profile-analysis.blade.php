@@ -16,6 +16,7 @@
     .ms-intel-sub{margin:7px 0 0;color:#9c9285;font-size:11px;line-height:1.6}
     .ms-intel-refresh{border:1px solid rgba(198,158,103,.26);border-radius:999px;padding:9px 13px;background:#211b15;color:#d9b786;font-size:10px;font-weight:800;cursor:pointer}
     .ms-intel-state{padding:24px 12px;color:#b9ab99;font-size:12px;text-align:center}
+    .ms-intel-search{display:flex;gap:9px;margin:0 0 16px}.ms-intel-search input{flex:1;min-width:0;border:1px solid rgba(198,158,103,.28);border-radius:11px;background:#0b0b0c;color:#f5eee4;padding:12px 14px;font:inherit;font-size:12px;outline:none}.ms-intel-search button{border:1px solid rgba(198,158,103,.35);border-radius:11px;background:#c69e67;color:#17120c;padding:0 17px;font-size:11px;font-weight:850;cursor:pointer}
     .ms-intel-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
     .ms-intel-metric{min-width:0;padding:16px;border:1px solid rgba(255,255,255,.07);border-radius:15px;background:rgba(255,255,255,.025)}
     .ms-intel-metric label{display:block;color:#a99b88;font-size:9px;font-weight:850;letter-spacing:.14em;text-transform:uppercase}
@@ -38,13 +39,14 @@
     .ms-intel-poststats span{color:#a99c8b;font-size:9px}
     .ms-intel-poststats b{display:block;margin-top:3px;color:#f0dfc8;font-size:12px}
     .ms-intel-source{margin-top:18px;color:#82796e;font-size:9px;line-height:1.6}
+    .ms-intel-identity{display:flex;align-items:center;gap:14px;margin:0 0 18px;padding:14px;border:1px solid rgba(198,158,103,.14);border-radius:15px;background:rgba(255,255,255,.025)}.ms-intel-avatar{width:58px;height:58px;border-radius:50%;object-fit:cover;background:#29231c}.ms-intel-identity strong{display:block;color:#f5eee4;font-size:16px}.ms-intel-identity small{display:block;margin-top:4px;color:#a99b88;font-size:10px}.ms-intel-identity p{margin:6px 0 0;color:#bdb1a2;font-size:10px;line-height:1.5}.ms-intel-estimate{padding:16px;border:1px solid rgba(198,158,103,.2);border-radius:14px;background:linear-gradient(120deg,rgba(198,158,103,.1),rgba(255,255,255,.02))}.ms-intel-estimate b{display:block;margin-top:8px;color:#e3bd89;font-size:23px}.ms-intel-estimate small{display:block;margin-top:7px;color:#9e9282;font-size:9px;line-height:1.6}.ms-intel-postrate{margin-top:8px;color:#e3bd89;font-size:10px;font-weight:750}
     @media(max-width:760px){.ms-intel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ms-intel-rates{grid-template-columns:repeat(2,minmax(0,1fr))}.ms-intel-posts{grid-template-columns:repeat(2,minmax(0,1fr))}}
-    @media(max-width:420px){.ms-intel-posts{grid-template-columns:1fr 1fr}.ms-intel-metric{padding:13px}.ms-intel-postbody{padding:9px}.ms-intel-poststats{gap:5px}}
+    @media(max-width:420px){.ms-intel-posts{grid-template-columns:1fr 1fr}.ms-intel-metric{padding:13px}.ms-intel-postbody{padding:9px}.ms-intel-poststats{gap:5px}.ms-intel-search{flex-direction:column}.ms-intel-search button{min-height:42px}}
     @media(prefers-reduced-motion:reduce){.ms-intel-panel.is-open{animation:none}.ms-intel-launch{transition:none}}
 </style>
 @endonce
 
-<section class="ms-profile-intel" id="ms-profile-intel" data-endpoint="{{ route('tiktok-follower-counter.analysis', ['username' => $username]) }}">
+<section class="ms-profile-intel" id="ms-profile-intel" data-endpoint="{{ url('/api/tools/tiktok-follower-counter') }}" data-username="{{ $username }}">
     <button class="ms-intel-launch" id="ms-intel-launch" type="button" aria-expanded="false" aria-controls="ms-intel-panel">
         <span>
             <span class="ms-intel-kicker">Mashal Studio / Creator intelligence</span>
@@ -65,6 +67,7 @@
                 <button class="ms-intel-refresh" id="ms-intel-refresh" type="button">↻ Opnieuw laden</button>
             </div>
         </div>
+        <form class="ms-intel-search" id="ms-intel-search"><input id="ms-intel-username" aria-label="TikTok gebruikersnaam" value="{{ $username }}" placeholder="@gebruikersnaam" maxlength="24" autocomplete="off"><button type="submit">Analyseer profiel ↗</button></form>
         <div class="ms-intel-state" id="ms-intel-state">Klik op Analyseer om openbare accountgegevens op te halen.</div>
         <div id="ms-intel-results" hidden></div>
     </div>
@@ -89,6 +92,10 @@
     function section(title,sub){var el=node('section','ms-intel-section');var head=node('div','ms-intel-section-title');head.appendChild(node('span','',title));if(sub)head.appendChild(node('small','',sub));el.appendChild(head);return el;}
     function render(data){
         results.innerHTML='';
+        var identity=node('div','ms-intel-identity');
+        if(data.avatar_url){var avatar=node('img','ms-intel-avatar');avatar.src=data.avatar_url;avatar.alt='';avatar.loading='lazy';identity.appendChild(avatar);}
+        var identityText=node('div','');identityText.appendChild(node('strong','',(data.display_name||data.username||'TikTok creator')+(data.verified?' ✓':'')));identityText.appendChild(node('small','','@'+(data.username||'')));
+        if(data.bio)identityText.appendChild(node('p','',data.bio));identity.appendChild(identityText);results.appendChild(identity);
         var grid=node('div','ms-intel-grid');
         var stats=data.profile||{};
         grid.appendChild(metric('Followers',stats.followers));
@@ -115,6 +122,119 @@
         var rateGrid=node('div','ms-intel-rates');
         [['Engagement',data.engagement_rate],['Like rate',(data.rates||{}).likes],['Comment rate',(data.rates||{}).comments],['Share rate',(data.rates||{}).shares]].forEach(function(item){var el=node('div','ms-intel-rate');el.appendChild(node('span','',item[0]));el.appendChild(node('b','',pct(item[1])));rateGrid.appendChild(el);});
         rates.appendChild(rateGrid);results.appendChild(rates);
+        var estimate=section('Geschatte sponsored-post opbrengst','Indicatie, geen echte inkomsten of offerte');
+        var estimateCard=node('div','ms-intel-estimate');var earning=data.estimated_sponsored_post_earnings;
+        estimateCard.appendChild(node('span','','Per gesponsorde post'));
+        estimateCard.appendChild(node('b','',earning?','In de gevonden recente posts');
+        var tagWrap=node('div','ms-intel-tags');
+        (data.hashtags||[]).forEach(function(item){tagWrap.appendChild(node('span','ms-intel-tag',item.tag+' · '+item.count));});
+        if(!tagWrap.childNodes.length)tagWrap.appendChild(node('span','ms-intel-copy','Geen hashtags gevonden in de beschikbare posts.'));
+        tags.appendChild(tagWrap);results.appendChild(tags);
+        var mentions=section('Vermeldingen','Alleen @vermeldingen in gevonden openbare captions');
+        var mentionWrap=node('div','ms-intel-tags');
+        (data.mentions||[]).forEach(function(item){mentionWrap.appendChild(node('span','ms-intel-tag',item.username+' · '+item.count));});
+        if(!mentionWrap.childNodes.length)mentionWrap.appendChild(node('span','ms-intel-copy','Geen vermeldingen gevonden in de beschikbare posts.'));
+        mentions.appendChild(mentionWrap);results.appendChild(mentions);
+        var posts=section('Recente video’s','Laatste '+(data.posts||[]).length+' gevonden openbare posts');
+        var postGrid=node('div','ms-intel-posts');
+        (data.posts||[]).slice(0,20).forEach(function(post){
+            var card=node('article','ms-intel-post');
+            if(post.thumbnail){var img=node('img','ms-intel-thumb');img.src=post.thumbnail;img.alt='TikTok video';img.loading='lazy';img.referrerPolicy='no-referrer';card.appendChild(img);}
+            var body=node('div','ms-intel-postbody');body.appendChild(node('div','ms-intel-caption',post.caption||'TikTok video'));
+            var values=node('div','ms-intel-poststats');
+            [['Views',post.views],['Likes',post.likes],['Comments',post.comments],['Shares',post.shares]].forEach(function(pair){var cell=node('span','',pair[0]);cell.appendChild(node('b','',number(pair[1])));values.appendChild(cell);});
+            body.appendChild(values);if(post.engagement_rate!==null&&post.engagement_rate!==undefined)body.appendChild(node('div','ms-intel-postrate','Engagement '+pct(post.engagement_rate)));if(post.published_at)body.appendChild(node('div','ms-intel-copy',new Date(Number(post.published_at)*1000).toLocaleDateString('nl-NL')));if(post.url){var link=node('a','ms-intel-copy','Bekijk video ↗');link.href=post.url;link.target='_blank';link.rel='noopener noreferrer';body.appendChild(link);}
+            card.appendChild(body);postGrid.appendChild(card);
+        });
+        if(!postGrid.childNodes.length)postGrid.appendChild(node('div','ms-intel-copy','TikTok heeft momenteel geen openbare videostatistieken teruggegeven.'));
+        posts.appendChild(postGrid);results.appendChild(posts);
+        results.appendChild(node('div','ms-intel-source','Bron: '+(data.source||'openbare TikTok-data')+'. Analyse bevat alleen publiek beschikbare gegevens. Ontbrekende waarden worden niet geschat. Laatst bijgewerkt: '+new Date(data.updated_at||Date.now()).toLocaleString('nl-NL')+'.'));
+        results.hidden=false;
+    }
+    var activeUsername=root.getAttribute('data-username')||'';
+    function load(force){
+        if(busy||(!force&&loaded))return;
+        busy=true;state.hidden=false;state.textContent='Openbare TikTok-profielgegevens ophalen…';results.hidden=true;
+        fetch(endpoint+'/'+encodeURIComponent(activeUsername)+'/analysis?_='+Date.now(),{headers:{Accept:'application/json'},cache:'no-store',credentials:'same-origin'})
+        .then(function(response){return response.json().then(function(data){if(!response.ok||!data.success)throw new Error(data.message||'De profielanalyse kon niet worden geladen.');return data.analysis;});})
+        .then(function(data){render(data);state.hidden=true;loaded=true;})
+        .catch(function(error){state.textContent=error.message||'Analyse tijdelijk niet beschikbaar. Probeer opnieuw.';})
+        .finally(function(){busy=false;});
+    }
+    var lastAnalysis=null;
+    var originalRender=render;
+    render=function(data){lastAnalysis=data;originalRender(data);};
+    document.getElementById('ms-intel-csv').addEventListener('click',function(){
+        if(!lastAnalysis)return;
+        var rows=[['section','metric','value'],['profile','username',lastAnalysis.username||''],['profile','followers',lastAnalysis.profile?.followers??''],['profile','total_likes',lastAnalysis.profile?.likes??''],['profile','following',lastAnalysis.profile?.following??''],['profile','videos',lastAnalysis.profile?.videos??''],['averages','views',lastAnalysis.averages?.views??''],['averages','likes',lastAnalysis.averages?.likes??''],['averages','comments',lastAnalysis.averages?.comments??''],['averages','shares',lastAnalysis.averages?.shares??''],['engagement','overall',lastAnalysis.engagement_rate??''],['engagement','last_10_average',lastAnalysis.average_engagement_last_10??''],['earnings','estimated_min_usd',lastAnalysis.estimated_sponsored_post_earnings?.minimum??''],['earnings','estimated_max_usd',lastAnalysis.estimated_sponsored_post_earnings?.maximum??''],['hashtags','tag','count']];
+        (lastAnalysis.hashtags||[]).forEach(function(h){rows.push(['hashtag',h.tag,h.count]);});(lastAnalysis.mentions||[]).forEach(function(m){rows.push(['mention',m.username,m.count]);});
+        rows.push(['posts','url','published_at','views','likes','comments','shares','engagement_rate','caption']);
+        (lastAnalysis.posts||[]).forEach(function(p){rows.push(['post',p.url||'',p.published_at||'',p.views??'',p.likes??'',p.comments??'',p.shares??'',p.engagement_rate??'',p.caption||'']);});
+        var csv=rows.map(function(row){return row.map(function(value){return '"'+String(value).replace(/"/g,'""')+'"';}).join(',');}).join('\\r\\n');
+        var blob=new Blob(['\\ufeff'+csv],{type:'text/csv;charset=utf-8;'});
+        var url=URL.createObjectURL(blob),link=document.createElement('a');
+        link.href=url;link.download='mashal-studio-'+(lastAnalysis.username||'creator')+'-analytics.csv';
+        document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
+    });
+    document.getElementById('ms-intel-search').addEventListener('submit',function(event){event.preventDefault();var input=document.getElementById('ms-intel-username');var value=(input.value||'').trim().replace(/^@/,'');if(!/^[A-Za-z0-9._]{1,24}$/.test(value)){state.hidden=false;state.textContent='Vul een geldige openbare TikTok-gebruikersnaam in.';return;}activeUsername=value;loaded=false;lastAnalysis=null;load(true);});
+    launch.addEventListener('click',function(){var open=!panel.classList.contains('is-open');panel.classList.toggle('is-open',open);launch.setAttribute('aria-expanded',open?'true':'false');if(open)load(false);});
+    refresh.addEventListener('click',function(){load(true);});
+}());
+</script>
++Number(earning.minimum).toLocaleString('en-US',{maximumFractionDigits:0})+' – ,'In de gevonden recente posts');
+        var tagWrap=node('div','ms-intel-tags');
+        (data.hashtags||[]).forEach(function(item){tagWrap.appendChild(node('span','ms-intel-tag',item.tag+' · '+item.count));});
+        if(!tagWrap.childNodes.length)tagWrap.appendChild(node('span','ms-intel-copy','Geen hashtags gevonden in de beschikbare posts.'));
+        tags.appendChild(tagWrap);results.appendChild(tags);
+        var mentions=section('Vermeldingen','Alleen @vermeldingen in gevonden openbare captions');
+        var mentionWrap=node('div','ms-intel-tags');
+        (data.mentions||[]).forEach(function(item){mentionWrap.appendChild(node('span','ms-intel-tag',item.username+' · '+item.count));});
+        if(!mentionWrap.childNodes.length)mentionWrap.appendChild(node('span','ms-intel-copy','Geen vermeldingen gevonden in de beschikbare posts.'));
+        mentions.appendChild(mentionWrap);results.appendChild(mentions);
+        var posts=section('Recente video’s','Laatste '+(data.posts||[]).length+' gevonden openbare posts');
+        var postGrid=node('div','ms-intel-posts');
+        (data.posts||[]).slice(0,12).forEach(function(post){
+            var card=node('article','ms-intel-post');
+            if(post.thumbnail){var img=node('img','ms-intel-thumb');img.src=post.thumbnail;img.alt='TikTok video';img.loading='lazy';img.referrerPolicy='no-referrer';card.appendChild(img);}
+            var body=node('div','ms-intel-postbody');body.appendChild(node('div','ms-intel-caption',post.caption||'TikTok video'));
+            var values=node('div','ms-intel-poststats');
+            [['Views',post.views],['Likes',post.likes],['Comments',post.comments],['Shares',post.shares]].forEach(function(pair){var cell=node('span','',pair[0]);cell.appendChild(node('b','',number(pair[1])));values.appendChild(cell);});
+            body.appendChild(values);if(post.url){var link=node('a','ms-intel-copy','Bekijk video ↗');link.href=post.url;link.target='_blank';link.rel='noopener noreferrer';body.appendChild(link);}
+            card.appendChild(body);postGrid.appendChild(card);
+        });
+        if(!postGrid.childNodes.length)postGrid.appendChild(node('div','ms-intel-copy','TikTok heeft momenteel geen openbare videostatistieken teruggegeven.'));
+        posts.appendChild(postGrid);results.appendChild(posts);
+        results.appendChild(node('div','ms-intel-source','Bron: '+(data.source||'openbare TikTok-data')+'. Analyse bevat alleen publiek beschikbare gegevens. Ontbrekende waarden worden niet geschat. Laatst bijgewerkt: '+new Date(data.updated_at||Date.now()).toLocaleString('nl-NL')+'.'));
+        results.hidden=false;
+    }
+    function load(force){
+        if(busy||(!force&&loaded))return;
+        busy=true;state.hidden=false;state.textContent='Openbare TikTok-profielgegevens ophalen…';results.hidden=true;
+        fetch(endpoint+(endpoint.indexOf('?')<0?'?':'&')+'_='+Date.now(),{headers:{Accept:'application/json'},cache:'no-store',credentials:'same-origin'})
+        .then(function(response){return response.json().then(function(data){if(!response.ok||!data.success)throw new Error(data.message||'De profielanalyse kon niet worden geladen.');return data.analysis;});})
+        .then(function(data){render(data);state.hidden=true;loaded=true;})
+        .catch(function(error){state.textContent=error.message||'Analyse tijdelijk niet beschikbaar. Probeer opnieuw.';})
+        .finally(function(){busy=false;});
+    }
+    var lastAnalysis=null;
+    var originalRender=render;
+    render=function(data){lastAnalysis=data;originalRender(data);};
+    document.getElementById('ms-intel-csv').addEventListener('click',function(){
+        if(!lastAnalysis)return;
+        var rows=[['username','video_url','published_at','views','likes','comments','shares','engagement_rate','caption']];
+        (lastAnalysis.posts||[]).forEach(function(p){rows.push([lastAnalysis.username,p.url||'',p.published_at||'',p.views??'',p.likes??'',p.comments??'',p.shares??'',p.engagement_rate??'',p.caption||'']);});
+        var csv=rows.map(function(row){return row.map(function(value){return '"'+String(value).replace(/"/g,'""')+'"';}).join(',');}).join('\\r\\n');
+        var blob=new Blob(['\\ufeff'+csv],{type:'text/csv;charset=utf-8;'});
+        var url=URL.createObjectURL(blob),link=document.createElement('a');
+        link.href=url;link.download='mashal-studio-'+(lastAnalysis.username||'creator')+'-analytics.csv';
+        document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
+    });
+    launch.addEventListener('click',function(){var open=!panel.classList.contains('is-open');panel.classList.toggle('is-open',open);launch.setAttribute('aria-expanded',open?'true':'false');if(open)load(false);});
+    refresh.addEventListener('click',function(){load(true);});
+}());
+</script>
++Number(earning.maximum).toLocaleString('en-US',{maximumFractionDigits:0})+' USD':'Niet beschikbaar'));
+        estimateCard.appendChild(node('small','',earning?earning.basis:'Er zijn onvoldoende openbare gemiddelde weergaven om een indicatie te berekenen.'));estimate.appendChild(estimateCard);results.appendChild(estimate);
         var tags=section('Meest gebruikte hashtags','In de gevonden recente posts');
         var tagWrap=node('div','ms-intel-tags');
         (data.hashtags||[]).forEach(function(item){tagWrap.appendChild(node('span','ms-intel-tag',item.tag+' · '+item.count));});
