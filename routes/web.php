@@ -1307,6 +1307,15 @@ Route::get(
     ->middleware('throttle:180,1')
     ->name('tiktok-follower-counter.search');
 
+
+Route::get(
+    '/api/tools/tiktok-follower-counter/{username}/analysis',
+    [TikTokCounterController::class, 'followerAnalysis']
+)
+    ->where('username', '[A-Za-z0-9._]{1,24}')
+    ->middleware('throttle:20,1')
+    ->name('tiktok-follower-counter.analysis');
+
 Route::get(
     '/api/tools/tiktok-follower-counter/{username}/livecounts-cards',
     [TikTokCounterController::class, 'followerCards']
