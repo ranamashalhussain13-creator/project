@@ -1099,6 +1099,9 @@
             animateCounter(elements[key], data.stats[key]);
         }
 
+        window.__tfcLatestLiveStats = data;
+        window.dispatchEvent(new CustomEvent('tfc:live-stats', { detail: data }));
+
         avatar = document.getElementById('tfc-avatar');
         if (avatar && data.avatar_url) {
             avatar.referrerPolicy = 'no-referrer';
