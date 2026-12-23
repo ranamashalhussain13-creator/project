@@ -1414,7 +1414,7 @@ class TikTokAnalyticsService
 
         try {
             $process = new Process($arguments);
-            $process->setTimeout($mode === 'countik' ? 26 : 30);
+            $process->setTimeout($mode === 'countik' ? 50 : 30);
             $process->run();
             if (!$process->isSuccessful()) {
                 return [];
