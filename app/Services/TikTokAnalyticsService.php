@@ -363,7 +363,23 @@ class TikTokAnalyticsService
 
             $posts = array_values($posts);
             usort($posts, fn ($left, $right) => ($right['published_at'] ?? 0) <=> ($left['published_at'] ?? 0));
-            $posts = array_slice($posts, 0, 30);
+            $posts = array_slice($posts, 0, 20);
+
+            // Countik-style mention analysis is derived only from captions
+            // actually returned by the public post sources.
+            $mentionCounts = [];
+            foreach ($posts as &$post) {
+                preg_match_all('/(?<![A-Za-z0-9._])@([A-Za-z0-9._]{2,24})/u', (string) ($post['caption'] ?? ''), $mentionMatches);
+                $post['mentions'] = array_values(array_unique(array_map(
+                    fn ($name) => '@'.ltrim($name, '@'),
+                    $mentionMatches[1] ?? []
+                )));
+                foreach ($post['mentions'] as $mention) {
+                    $mentionCounts[$mention] = ($mentionCounts[$mention] ?? 0) + 1;
+                }
+            }
+            unset($post);
+            arsort($mentionCounts);
 
             $profileCounters = [];
             try { $profileCounters = $counter->getLiveFollowerCardStats($username); } catch (Throwable $e) { /* public fallback unavailable */ }
@@ -389,6 +405,15 @@ class TikTokAnalyticsService
             $rate = function (string $key) use ($totals, $counts): ?float {
                 return $totals['views'] > 0 && $counts[$key] ? round(($totals[$key] / $totals['views']) * 100, 2) : null;
             };
+            $lastTen = array_slice($posts, 0, 10);
+            $lastTenRates = array_values(array_filter(array_column($lastTen, 'engagement_rate'), fn ($value) => $value !== null));
+            $averageLastTenEngagement = count($lastTenRates)
+                ? round(array_sum($lastTenRates) / count($lastTenRates), 2)
+                : null;
+            $sources = array_values(array_unique(array_filter(array_merge(
+                array_map(fn ($post) => $post['source'] ?? 'TikTok openbare profielpagina', $posts),
+                $profileCounters['source'] ?? [] ? [(string) $profileCounters['source']] : []
+            ))));
 
             if ($user === [] && $profileCounters === [] && $posts === []) {
                 throw new RuntimeException('TikTok leverde geen verifieerbare openbare profielgegevens. Probeer het later opnieuw.');
@@ -405,9 +430,18 @@ class TikTokAnalyticsService
                 'averages' => $averages,
                 'engagement_rate' => $engagement,
                 'rates' => ['likes' => $rate('likes'), 'comments' => $rate('comments'), 'shares' => $rate('shares')],
+                'average_engagement_last_10' => $averageLastTenEngagement,
+                'last_10_sample_size' => count($lastTenRates),
                 'hashtags' => array_slice(array_map(fn ($tag, $count) => ['tag' => $tag, 'count' => $count], array_keys($tagCounts), array_values($tagCounts)), 0, 12),
+                'mentions' => array_slice(array_map(fn ($name, $count) => ['username' => $name, 'count' => $count], array_keys($mentionCounts), array_values($mentionCounts)), 0, 12),
                 'posts' => $posts,
-                'source' => 'TikTok openbare profielpagina',
+                'source' => implode(' + ', $sources) ?: 'Geen bevestigde openbare gegevensbron',
+                'data_quality' => [
+                    'profile_source' => $profileCounters['source'] ?? 'TikTok openbare profielpagina',
+                    'post_sources' => $sources,
+                    'sample_size' => count($posts),
+                    'missing_fields_are_null' => true,
+                ],
                 'updated_at' => now()->toIso8601String(),
             ];
         });
