@@ -6,23 +6,18 @@
 @endonce
 
 <section class="ms-profile-intel" id="ms-profile-intel" data-endpoint="{{ url('/api/tools/tiktok-follower-counter') }}" data-username="{{ $username }}">
-    <button class="ms-intel-launch" id="ms-intel-launch" type="button" aria-expanded="false" aria-controls="ms-intel-panel">
-        <span><span class="ms-intel-kicker">Mashal Studio / Creator intelligence</span><span class="ms-intel-title">Analyseer @{{ $username }}</span><span class="ms-intel-copy">Bekijk engagement, gemiddelde prestaties, hashtags en recente video's.</span></span>
-        <span class="ms-intel-arrow" aria-hidden="true">↗</span>
-    </button>
-    <div class="ms-intel-panel" id="ms-intel-panel" aria-live="polite">
+    <div class="ms-intel-panel is-open" id="ms-intel-panel" aria-live="polite">
         <div class="ms-intel-head"><div><div class="ms-intel-eyebrow">Public profile analysis</div><h2 class="ms-intel-heading">Creator overview</h2><p class="ms-intel-sub">Openbare profiel- en videostatistieken van @{{ $username }}.</p></div>
             <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ms-intel-refresh" id="ms-intel-csv" type="button">↓ CSV downloaden</button><button class="ms-intel-refresh" id="ms-intel-refresh" type="button">↻ Opnieuw laden</button></div>
         </div>
-        <form class="ms-intel-search" id="ms-intel-search"><input id="ms-intel-username" aria-label="TikTok gebruikersnaam" value="{{ $username }}" placeholder="@gebruikersnaam" maxlength="24" autocomplete="off"><button type="submit">Analyseer profiel ↗</button></form>
-        <div class="ms-intel-state" id="ms-intel-state">Klik op Analyseer om openbare accountgegevens op te halen.</div><div id="ms-intel-results" hidden></div>
+<div class="ms-intel-state" id="ms-intel-state">Klik op Analyseer om openbare accountgegevens op te halen.</div><div id="ms-intel-results" hidden></div>
     </div>
 </section>
 <script>
 (function(){
 'use strict';
 var root=document.getElementById('ms-profile-intel');if(!root||root.dataset.initialized==='1')return;root.dataset.initialized='1';
-var launch=root.querySelector('#ms-intel-launch'),panel=root.querySelector('#ms-intel-panel'),refresh=root.querySelector('#ms-intel-refresh'),state=root.querySelector('#ms-intel-state'),results=root.querySelector('#ms-intel-results'),csvButton=root.querySelector('#ms-intel-csv'),searchForm=root.querySelector('#ms-intel-search'),usernameInput=root.querySelector('#ms-intel-username'),endpoint=root.getAttribute('data-endpoint'),activeUsername=root.getAttribute('data-username')||'',loaded=false,busy=false,lastAnalysis=null;
+var panel=root.querySelector('#ms-intel-panel'),refresh=root.querySelector('#ms-intel-refresh'),state=root.querySelector('#ms-intel-state'),results=root.querySelector('#ms-intel-results'),csvButton=root.querySelector('#ms-intel-csv'),endpoint=root.getAttribute('data-endpoint'),activeUsername=root.getAttribute('data-username')||'',loaded=false,busy=false,lastAnalysis=null;
 function number(v){return v===null||v===undefined?'—':Number(v).toLocaleString('nl-NL');}
 function pct(v){return v===null||v===undefined?'—':Number(v).toFixed(2).replace('.',',')+'%';}
 function node(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;}
@@ -43,8 +38,8 @@ var posts=section('Recente video’s','Laatste '+(data.posts||[]).length+' gevon
 results.appendChild(node('div','ms-intel-source','Bron: '+(data.source||'openbare TikTok-data')+'. Alleen publiek beschikbare gegevens. Ontbrekende waarden worden niet geschat. Laatst bijgewerkt: '+new Date(data.updated_at||Date.now()).toLocaleString('nl-NL')+'.'));results.hidden=false;
 }
 function load(force){if(busy||(!force&&loaded))return;busy=true;state.hidden=false;state.textContent='Openbare TikTok-profielgegevens ophalen…';results.hidden=true;fetch(endpoint+'/'+encodeURIComponent(activeUsername)+'/analysis?_='+Date.now(),{headers:{Accept:'application/json'},cache:'no-store',credentials:'same-origin'}).then(function(response){return response.json().then(function(data){if(!response.ok||!data.success)throw new Error(data.message||'De profielanalyse kon niet worden geladen.');return data.analysis;});}).then(function(data){render(data);state.hidden=true;loaded=true;}).catch(function(error){state.hidden=false;state.textContent=error.message||'Analyse tijdelijk niet beschikbaar. Probeer opnieuw.';}).finally(function(){busy=false;});}
-searchForm.addEventListener('submit',function(event){event.preventDefault();var value=(usernameInput.value||'').trim().replace(/^@/,'');if(!/^[A-Za-z0-9._]{1,24}$/.test(value)){state.hidden=false;state.textContent='Vul een geldige openbare TikTok-gebruikersnaam in.';return;}activeUsername=value;loaded=false;lastAnalysis=null;load(true);});
 csvButton.addEventListener('click',function(){if(!lastAnalysis)return;var rows=[['username','video_url','published_at','views','likes','comments','shares','engagement_rate','caption']];(lastAnalysis.posts||[]).forEach(function(p){rows.push([lastAnalysis.username,p.url||'',p.published_at||'',p.views??'',p.likes??'',p.comments??'',p.shares??'',p.engagement_rate??'',p.caption||'']);});var csv=rows.map(function(row){return row.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"';}).join(',');}).join('\r\n');var blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='mashal-studio-'+(lastAnalysis.username||'creator')+'-analytics.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);});
-launch.addEventListener('click',function(){var open=!panel.classList.contains('is-open');panel.classList.toggle('is-open',open);launch.setAttribute('aria-expanded',open?'true':'false');if(open)load(false);});refresh.addEventListener('click',function(){load(true);});
+refresh.addEventListener('click',function(){load(true);});
+load(true);
 }());
 </script>
