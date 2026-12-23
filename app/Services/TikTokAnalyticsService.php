@@ -421,9 +421,11 @@ class TikTokAnalyticsService
                 }
             }
 
-            // Countik public report fallback: collect only the fields its page actually exposes.
+            // Countik public report fallback: collect the visible aggregate report and individual public posts.
+            $countikAnalytics = [];
             if (count($posts) < 20) {
                 $countik = $this->browserData('countik', $username);
+                $countikAnalytics = is_array($countik['analytics'] ?? null) ? $countik['analytics'] : [];
                 foreach ($countik['posts'] ?? [] as $row) {
                     if (!is_array($row)) continue;
                     $id = (string) ($row['id'] ?? '');
@@ -443,10 +445,16 @@ class TikTokAnalyticsService
                         'caption' => $caption,
                         'thumbnail' => $row['thumbnail'] ?? null,
                         'views' => $views, 'likes' => $likes, 'comments' => $comments, 'shares' => $shares,
+                        'saves' => $this->number($row['saves'] ?? null),
+                        'downloads' => $this->number($row['downloads'] ?? null),
                         'published_at' => $published,
+                        'thumbnail' => $row['thumbnail'] ?? null,
+                        'video' => $row['video'] ?? null,
                         'hashtags' => array_values(array_unique($tagMatches[0] ?? [])),
-                        'engagement_rate' => $views > 0 && $likes !== null && $comments !== null && $shares !== null
-                            ? round((($likes + $comments + $shares) / $views) * 100, 2) : null,
+                        'engagement_rate' => $this->number($row['engagement_rate'] ?? null) !== null
+                            ? (float) $row['engagement_rate']
+                            : ($views > 0 && $likes !== null && $comments !== null && $shares !== null
+                                ? round((($likes + $comments + $shares) / $views) * 100, 2) : null),
                         'source' => 'Countik openbare analytics-pagina',
                     ];
                 }
@@ -538,15 +546,47 @@ class TikTokAnalyticsService
                 : null;
             // Illustrative sponsored-post range only: a transparent $10-$30
             // CPM assumption applied to observed average views, not actual income.
+            // Countik's rendered report is the reference fallback for aggregate cards.
+            // Use it only when the corresponding TikTok-derived value is missing.
+            $countikProfile = is_array($countikAnalytics['profile'] ?? null) ? $countikAnalytics['profile'] : [];
+            foreach (['followers' => 'followers', 'likes' => 'likes', 'following' => 'following', 'videos' => 'videos'] as $target => $sourceKey) {
+                if ($profile[$target] ?? null === null) {
+                    $profile[$target] = $this->number($countikProfile[$sourceKey] ?? null);
+                }
+            }
+            $countikAverages = is_array($countikAnalytics['averages'] ?? null) ? $countikAnalytics['averages'] : [];
+            foreach (['views', 'likes', 'comments', 'shares'] as $key) {
+                $averages[$key] ??= $this->number($countikAverages[$key] ?? null);
+            }
+            $countikRates = is_array($countikAnalytics['rates'] ?? null) ? $countikAnalytics['rates'] : [];
+            $engagement ??= isset($countikRates['overall']) ? (float) $countikRates['overall'] : null;
+            foreach (['likes', 'comments', 'shares'] as $key) {
+                $rates[$key] ??= isset($countikRates[$key]) ? (float) $countikRates[$key] : null;
+            }
+            $averageLastTenEngagement ??= isset($countikAnalytics['average_engagement_last_10'])
+                ? (float) $countikAnalytics['average_engagement_last_10'] : null;
+            if ($tagCounts === [] && is_array($countikAnalytics['hashtags'] ?? null)) {
+                foreach ($countikAnalytics['hashtags'] as $tag) {
+                    if (is_array($tag) && isset($tag['tag'])) $tagCounts[$tag['tag']] = (int) ($tag['count'] ?? 1);
+                }
+            }
+            if ($mentionCounts === [] && is_array($countikAnalytics['mentions'] ?? null)) {
+                foreach ($countikAnalytics['mentions'] as $mention) {
+                    if (is_array($mention) && isset($mention['username'])) $mentionCounts[$mention['username']] = (int) ($mention['count'] ?? 1);
+                }
+            }
+            $sponsoredEstimate = is_array($countikAnalytics['estimated_sponsored_post_earnings'] ?? null)
+                ? $countikAnalytics['estimated_sponsored_post_earnings'] : null;
             $averageViews = $averages['views'] ?? null;
-            $sponsoredEstimate = $averageViews !== null
+            if ($sponsoredEstimate === null && $averageViews !== null) {
+                $sponsoredEstimate =
                 ? [
                     'currency' => 'USD',
                     'minimum' => round(($averageViews / 1000) * 10, 2),
                     'maximum' => round(($averageViews / 1000) * 30, 2),
                     'basis' => 'Illustrative $10-$30 CPM applied to observed average views; actual offers vary by niche, audience and country.',
-                ]
-                : null;
+                ];
+            }
             $sources = array_values(array_unique(array_filter(array_merge(
                 array_map(fn ($post) => $post['source'] ?? 'TikTok openbare profielpagina', $posts),
                 $profileCounters['source'] ?? [] ? [(string) $profileCounters['source']] : []
@@ -562,7 +602,7 @@ class TikTokAnalyticsService
                 'avatar_url' => $user['avatarLarger'] ?? $user['avatarMedium'] ?? $user['avatarThumb'] ?? $profileCounters['avatar_url'] ?? null,
                 'bio' => $user['signature'] ?? null,
                 'verified' => (bool) ($user['verified'] ?? false),
-                'profile' => ['followers' => $followers, 'likes' => $totalLikes, 'following' => $following, 'videos' => $videoCount],
+                'profile' => ['followers' => $followers ?? ($profile['followers'] ?? null), 'likes' => $totalLikes ?? ($profile['likes'] ?? null), 'following' => $following ?? ($profile['following'] ?? null), 'videos' => $videoCount ?? ($profile['videos'] ?? null)],
                 'sample_size' => count($posts),
                 'averages' => $averages,
                 'engagement_rate' => $engagement,
