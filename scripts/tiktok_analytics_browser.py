@@ -219,7 +219,7 @@ def find_video(root, vid):
 
 
 def main():
-    if len(sys.argv) < 3 or sys.argv[1] not in ("posts", "video"):
+    if len(sys.argv) < 3 or sys.argv[1] not in ("posts", "video", "countik"):
         output({"success": False, "error": "Invalid analytics helper request"})
     mode, target = sys.argv[1:3]
     if mode in ("posts", "countik"):
