@@ -289,11 +289,8 @@ def main():
                         captured["stats_status"] = resp.status
                         captured["user_id"] = extract_user_id_from_stats_url(url)
                         captured["stats"] = payload
-                    elif captured.get("stats") is None:
-                        # Keep the latest JSON response as a fallback candidate.
-                        captured["stats"] = payload
-                        captured["stats_url"] = url
-                        captured["stats_status"] = resp.status
+                    # Other JSON is retained as a candidate and evaluated
+                    # after the page has had time to request profile counters.
                 except Exception:
                     pass
 
@@ -319,7 +316,10 @@ def main():
             # Hot path: exactly like the video helper. Wait only for the
             # provider page's own successful JSON response.
             while time.time() < deadline:
-                if isinstance(captured.get("stats"), dict):
+                if (
+                    isinstance(captured.get("stats"), (dict, list))
+                    and "/user/stats/" in str(captured.get("stats_url", "")).lower()
+                ):
                     break
                 page.wait_for_timeout(100)
 
@@ -368,7 +368,32 @@ def main():
 
                 return None
 
-            if isinstance(stats_payload, dict):
+            # If Livecounts renamed its endpoint, inspect captured JSON bodies
+            # and select the response that actually contains the most profile
+            # metrics instead of accidentally using an unrelated analytics call.
+            if not isinstance(stats_payload, (dict, list)):
+                best_payload = None
+                best_score = 0
+                for candidate in captured.get("json_candidates", []):
+                    payload = candidate.get("payload")
+                    score = sum(
+                        1 for aliases in (
+                            ("followerCount", "followers", "follower_count"),
+                            ("likeCount", "likes", "like_count"),
+                            ("followingCount", "following", "following_count"),
+                            ("videoCount", "videos", "video_count"),
+                        )
+                        if pick(payload, *aliases) is not None
+                    )
+                    if score > best_score:
+                        best_payload = payload
+                        best_score = score
+                        captured["stats_url"] = candidate.get("url")
+                        captured["stats_status"] = candidate.get("status")
+                if best_score >= 2:
+                    stats_payload = best_payload
+
+            if isinstance(stats_payload, (dict, list)):
                 followers = pick(
                     stats_payload,
                     "followerCount",
