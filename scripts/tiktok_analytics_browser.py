@@ -249,6 +249,13 @@ def extract_countik_analytics(page, username):
         if match:
             mentions.append({"username": match.group(1), "count": int(match.group(2) or match.group(3) or 1)})
 
+    engagement_section = section_lines(["Average Engagement Rates"], ["Total Engagement Rates", "Total Engagement Rate"])
+    chart_rates = []
+    for line in engagement_section:
+        chart_rates.extend(float(value.replace(",", ".")) for value in re.findall(r"([0-9]+(?:[.,][0-9]+)?)\s*%", line))
+    average_last_ten = (round(sum(chart_rates) / len(chart_rates), 2)
+                        if chart_rates else number_after("Average Engagement", True))
+
     earnings = None
     earn_match = re.search(r"([$€£])\s*([0-9][0-9,.]*)\s*[-–]\s*([$€£])?\s*([0-9][0-9,.]*)\s*(USD|EUR|GBP)?\s*/?\s*per\s+post", clean, re.I)
     if earn_match:
@@ -281,7 +288,7 @@ def extract_countik_analytics(page, username):
             "comments": number_after("Comments Rate", True),
             "shares": number_after("Shares Rate", True),
         },
-        "average_engagement_last_10": number_after("Average Engagement", True),
+        "average_engagement_last_10": average_last_ten,
         "estimated_sponsored_post_earnings": earnings,
         "hashtags": hashtags[:20],
         "mentions": mentions[:20],
@@ -323,6 +330,18 @@ def extract_countik_cards(page, username):
                 except ValueError:
                     return None
             return count_value(raw)
+        caption_lines = []
+        for line in body.splitlines():
+            stripped = line.strip()
+            if not stripped or re.fullmatch(r"(?:Sun|Mon|Tue|Wed|Thu|Fri|Sat),? .+", stripped, re.I):
+                continue
+            if re.fullmatch(r"(?:views?|likes?|comments?|shares?|hashtags?|saves?|downloads?|engagement\s+rate)\s*[:：]?\s*[0-9][0-9,.%KMB ]*", stripped, re.I):
+                continue
+            if stripped.lower() in ("countik.com", "play", "watch video"):
+                continue
+            caption_lines.append(stripped)
+        caption = " ".join(caption_lines)
+        caption = re.sub(r"\s+", " ", caption).strip()
         results[vid] = {
             "id": vid,
             "views": labelled(r"views?"),
@@ -332,7 +351,7 @@ def extract_countik_cards(page, username):
             "saves": labelled(r"saves?|bookmarks?"),
             "downloads": labelled(r"downloads?"),
             "engagement_rate": labelled(r"engagement\s+rate", True),
-            "caption": body[:900],
+            "caption": caption[:900],
             "thumbnail": card.get("image"),
             "video": card.get("video"),
             "published_at": int(vid) >> 32,
