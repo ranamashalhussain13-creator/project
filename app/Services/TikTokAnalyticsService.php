@@ -328,6 +328,47 @@ class TikTokAnalyticsService
                 foreach ($node as $child) if (is_array($child)) $stack[] = $child;
             }
 
+            // Reuse the same Chromium-based public TikTok observer already used
+            // by Best Upload Times. It captures the actual item_list response,
+            // including captions and engagement counters when TikTok exposes them.
+            if (count($posts) < 20) {
+                $browser = $this->browserData('posts', $username);
+                foreach ($browser['posts'] ?? [] as $row) {
+                    if (!is_array($row)) {
+                        continue;
+                    }
+                    $id = (string) ($row['id'] ?? '');
+                    if (!preg_match('/^[0-9]{15,22}$/', $id) || isset($posts[$id])) {
+                        continue;
+                    }
+                    $views = $this->number($row['views'] ?? null);
+                    $likes = $this->number($row['likes'] ?? null);
+                    $comments = $this->number($row['comments'] ?? null);
+                    $shares = $this->number($row['shares'] ?? null);
+                    $published = $this->number($row['published_at'] ?? null);
+                    $caption = trim((string) ($row['caption'] ?? ''));
+                    preg_match_all('/#[\\p{L}\\p{N}_.]+/u', $caption, $tagMatches);
+                    if ($views === null && $likes === null && $comments === null && $shares === null) {
+                        continue;
+                    }
+                    $posts[$id] = [
+                        'id' => $id,
+                        'url' => 'https://www.tiktok.com/@'.rawurlencode($username).'/video/'.$id,
+                        'caption' => $caption,
+                        'thumbnail' => $row['thumbnail'] ?? null,
+                        'views' => $views,
+                        'likes' => $likes,
+                        'comments' => $comments,
+                        'shares' => $shares,
+                        'published_at' => $published,
+                        'hashtags' => array_values(array_unique($tagMatches[0] ?? [])),
+                        'engagement_rate' => $views > 0 && $likes !== null && $comments !== null && $shares !== null
+                            ? round((($likes + $comments + $shares) / $views) * 100, 2) : null,
+                        'source' => 'TikTok openbare browserfeed',
+                    ];
+                }
+            }
+
             // TikTok's server-rendered profile page frequently omits the post feed.
             // Supplement it with the read-only public TikWM profile feed, then
             // normalize the same public post fields used by the dashboard.
