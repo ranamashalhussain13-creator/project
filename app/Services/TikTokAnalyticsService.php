@@ -434,7 +434,9 @@ class TikTokAnalyticsService
                     $likes = $this->number($row['likes'] ?? null);
                     $comments = $this->number($row['comments'] ?? null);
                     $shares = $this->number($row['shares'] ?? null);
-                    if ($views === null && $likes === null && $comments === null && $shares === null) continue;
+                    if ($views === null && $likes === null && $comments === null && $shares === null
+                        && ($row['saves'] ?? null) === null && ($row['downloads'] ?? null) === null
+                        && ($row['engagement_rate'] ?? null) === null) continue;
                     $caption = trim((string) ($row['caption'] ?? ''));
                     preg_match_all('/#[\p{L}\p{N}_.]+/u', $caption, $tagMatches);
                     $published = $this->number($row['published_at'] ?? null);
@@ -1417,12 +1419,34 @@ class TikTokAnalyticsService
             $process->setTimeout($mode === 'countik' ? 50 : 30);
             $process->run();
             if (!$process->isSuccessful()) {
+                logger()->warning('TikTok analytics browser source failed', [
+                    'mode' => $mode,
+                    'exit_code' => $process->getExitCode(),
+                    'stderr' => mb_substr($process->getErrorOutput(), 0, 1200),
+                ]);
                 return [];
             }
 
             $result = json_decode($process->getOutput(), true);
-            return is_array($result) ? $result : [];
+            if (!is_array($result)) {
+                logger()->warning('TikTok analytics browser returned invalid JSON', [
+                    'mode' => $mode,
+                    'output_excerpt' => mb_substr($process->getOutput(), 0, 500),
+                ]);
+                return [];
+            }
+            if (($result['success'] ?? true) === false) {
+                logger()->notice('TikTok analytics source returned no data', [
+                    'mode' => $mode,
+                    'error' => $result['error'] ?? 'unknown',
+                ]);
+            }
+            return $result;
         } catch (Throwable $e) {
+            logger()->warning('TikTok analytics browser exception', [
+                'mode' => $mode,
+                'error' => $e->getMessage(),
+            ]);
             return [];
         }
     }
