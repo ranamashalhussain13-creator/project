@@ -705,89 +705,102 @@ class TikTokAnalyticsService
      */
     private function mirrorUserPosts(string $username): array
     {
-        // TikWM's public profile feed is paginated (up to roughly 34 items
-        // per page). Read up to 3 pages instead of silently stopping at
-        // the first page, so profiles with 35+ posts can be analysed.
-        // Never send login credentials, cookies or account tokens.
-        foreach (['https://tikwm.com', 'https://www.tikwm.com'] as $host) {
-            $posts = [];
-            $cursor = '0';
-            for ($page = 0; $page < 3; $page++) {
-                try {
-                    $response = Http::withHeaders([
-                        'Accept' => 'application/json',
-                        'User-Agent' => 'Mozilla/5.0 (compatible; MashalStudio/1.0)',
-                    ])->connectTimeout(3)->timeout(7)
-                        ->get($host.'/api/user/posts', [
-                            'unique_id' => $username,
-                            'count' => 30,
-                            'cursor' => $cursor,
-                        ]);
-                    $payload = $response->successful() ? $response->json() : null;
-                    if (!is_array($payload) || (int) ($payload['code'] ?? -1) !== 0) {
+        // TikWM's public feed accepts unique_id; deployments have returned
+        // different results for handles with and without the leading @.
+        // Try both forms and both public hostnames without credentials.
+        foreach (['https://www.tikwm.com', 'https://tikwm.com'] as $host) {
+            foreach (['@'.$username, $username] as $handle) {
+                $posts = [];
+                $cursor = '0';
+                for ($page = 0; $page < 3; $page++) {
+                    try {
+                        $response = Http::withHeaders([
+                            'Accept' => 'application/json',
+                            'User-Agent' => 'Mozilla/5.0 (compatible; MashalStudio/1.0)',
+                        ])->connectTimeout(4)->timeout(10)
+                            ->get($host.'/api/user/posts', [
+                                'unique_id' => $handle,
+                                'count' => 35,
+                                'cursor' => $cursor,
+                            ]);
+                        $payload = $response->successful() ? $response->json() : null;
+                        if (!is_array($payload) || (int) ($payload['code'] ?? -1) !== 0) {
+                            break;
+                        }
+                        $data = $payload['data'] ?? [];
+                        if (!is_array($data)) {
+                            break;
+                        }
+                        $videos = $data['videos'] ?? $data['itemList'] ?? $data['aweme_list'] ?? [];
+                        if (!is_array($videos) || $videos === []) {
+                            break;
+                        }
+                        foreach ($videos as $video) {
+                            if (!is_array($video)) {
+                                continue;
+                            }
+                            $author = $video['author']['unique_id']
+                                ?? $video['author']['uniqueId']
+                                ?? $video['author']['unique_id_str'] ?? null;
+                            if (is_string($author) && strcasecmp(ltrim($author, '@'), $username) !== 0) {
+                                continue;
+                            }
+                            $id = (string) ($video['video_id'] ?? $video['aweme_id'] ?? $video['id'] ?? '');
+                            if (!preg_match('/^[0-9]{15,22}$/', $id)) {
+                                continue;
+                            }
+                            $statistics = $video['stats'] ?? $video['statsV2'] ?? $video['statistics'] ?? [];
+                            $statistics = is_array($statistics) ? $statistics : [];
+                            $views = $this->number(
+                                $video['play_count'] ?? $video['playCount']
+                                ?? $video['view_count'] ?? $video['viewCount']
+                                ?? $statistics['playCount'] ?? $statistics['play_count']
+                                ?? $statistics['viewCount'] ?? $statistics['view_count'] ?? null
+                            );
+                            $published = $this->number($video['create_time'] ?? $video['createTime'] ?? null);
+                            $dateEstimated = $published === null;
+                            if ($published === null) {
+                                $published = intdiv((int) $id, 4294967296);
+                            }
+                            if ($views !== null && $published > 1577836800 && $published <= time() + 86400) {
+                                $posts[$id] = [
+                                    'id' => $id,
+                                    'views' => $views,
+                                    'likes' => $this->number(
+                                        $video['digg_count'] ?? $video['diggCount']
+                                        ?? $video['like_count'] ?? $video['likeCount']
+                                        ?? $statistics['diggCount'] ?? $statistics['digg_count']
+                                        ?? $statistics['likeCount'] ?? $statistics['like_count'] ?? null
+                                    ),
+                                    'comments' => $this->number(
+                                        $video['comment_count'] ?? $video['commentCount']
+                                        ?? $statistics['commentCount'] ?? $statistics['comment_count'] ?? null
+                                    ),
+                                    'shares' => $this->number(
+                                        $video['share_count'] ?? $video['shareCount']
+                                        ?? $statistics['shareCount'] ?? $statistics['share_count'] ?? null
+                                    ),
+                                    'caption' => (string) ($video['title'] ?? $video['desc'] ?? $video['description'] ?? ''),
+                                    'thumbnail' => $video['cover'] ?? $video['origin_cover'] ?? $video['originCover'] ?? $video['cover_url'] ?? null,
+                                    'published_at' => $published,
+                                    'source' => 'TikWM publieke videofeed',
+                                    'date_estimated' => $dateEstimated,
+                                ];
+                            }
+                        }
+                        $nextCursor = (string) ($data['cursor'] ?? '');
+                        $hasMore = !empty($data['hasMore']) || !empty($data['has_more']);
+                        if (!$hasMore || $nextCursor === '' || $nextCursor === $cursor || count($posts) >= 60) {
+                            break;
+                        }
+                        $cursor = $nextCursor;
+                    } catch (Throwable $e) {
                         break;
                     }
-                    $data = $payload['data'] ?? [];
-                    if (!is_array($data)) {
-                        break;
-                    }
-                    $videos = $data['videos'] ?? $data['itemList'] ?? $data['aweme_list'] ?? [];
-                    if (!is_array($videos)) {
-                        break;
-                    }
-                    foreach ($videos as $video) {
-                        if (!is_array($video)) {
-                            continue;
-                        }
-                        $author = $video['author']['unique_id']
-                            ?? $video['author']['uniqueId']
-                            ?? $video['author']['unique_id_str'] ?? null;
-                        if (is_string($author) && strcasecmp(ltrim($author, '@'), $username) !== 0) {
-                            continue;
-                        }
-                        $id = (string) ($video['video_id'] ?? $video['aweme_id'] ?? $video['id'] ?? '');
-                        if (!preg_match('/^[0-9]{15,22}$/', $id)) {
-                            continue;
-                        }
-                        $statistics = $video['stats'] ?? $video['statistics'] ?? [];
-                        $statistics = is_array($statistics) ? $statistics : [];
-                        $views = $this->number(
-                            $video['play_count'] ?? $video['playCount']
-                            ?? $video['view_count'] ?? $statistics['playCount']
-                            ?? $statistics['play_count'] ?? $statistics['viewCount'] ?? null
-                        );
-                        $published = $this->number($video['create_time'] ?? $video['createTime'] ?? null);
-                        $dateEstimated = $published === null;
-                        if ($published === null) {
-                            $published = intdiv((int) $id, 4294967296);
-                        }
-                        if ($views !== null && $published > 1577836800 && $published <= time() + 86400) {
-                            $posts[$id] = [
-                                'id' => $id,
-                                'views' => $views,
-                                'likes' => $this->number($video['digg_count'] ?? $video['diggCount'] ?? $statistics['diggCount'] ?? $statistics['digg_count'] ?? $statistics['likeCount'] ?? null),
-                                'comments' => $this->number($video['comment_count'] ?? $video['commentCount'] ?? $statistics['commentCount'] ?? $statistics['comment_count'] ?? null),
-                                'shares' => $this->number($video['share_count'] ?? $video['shareCount'] ?? $statistics['shareCount'] ?? $statistics['share_count'] ?? null),
-                                'caption' => (string) ($video['title'] ?? $video['desc'] ?? $video['description'] ?? ''),
-                                'thumbnail' => $video['cover'] ?? $video['origin_cover'] ?? $video['originCover'] ?? $video['cover_url'] ?? null,
-                                'published_at' => $published,
-                                'source' => 'TikWM publieke videofeed',
-                                'date_estimated' => $dateEstimated,
-                            ];
-                        }
-                    }
-                    $nextCursor = (string) ($data['cursor'] ?? '');
-                    $hasMore = !empty($data['hasMore']) || !empty($data['has_more']);
-                    if (!$hasMore || $nextCursor === '' || $nextCursor === $cursor || count($posts) >= 35) {
-                        break;
-                    }
-                    $cursor = $nextCursor;
-                } catch (Throwable $e) {
-                    break;
                 }
-            }
-            if ($posts !== []) {
-                return array_values($posts);
+                if ($posts !== []) {
+                    return array_values($posts);
+                }
             }
         }
         return [];
