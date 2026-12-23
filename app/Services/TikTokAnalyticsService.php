@@ -256,7 +256,7 @@ class TikTokAnalyticsService
             throw new RuntimeException('Ongeldige TikTok-gebruikersnaam.');
         }
 
-        return Cache::remember('mashal:profile-intelligence:v2:'.strtolower($username), now()->addMinutes(3), function () use ($username, $counter) {
+        $cacheKey = 'mashal:profile-intelligence:v3:'.strtolower($username);\n        $result = Cache::remember($cacheKey, now()->addMinutes(3), function () use ($username, $counter) {
             $state = $this->publicPage('https://www.tiktok.com/@'.rawurlencode($username).'?lang=en') ?? [];
             $scope = $state['__DEFAULT_SCOPE__'] ?? [];
             $detail = $scope['webapp.user-detail'] ?? $scope['webapp.user-detail'] ?? [];
@@ -1338,7 +1338,7 @@ class TikTokAnalyticsService
 
         try {
             $process = new Process($arguments);
-            $process->setTimeout(30);
+            $process->setTimeout($mode === 'countik' ? 42 : 30);
             $process->run();
             if (!$process->isSuccessful()) {
                 return [];
