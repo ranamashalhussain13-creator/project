@@ -405,7 +405,42 @@ class TikTokAnalyticsService
                 }
             }
 
+            // Final public-only fallback: reuse the yt-dlp profile extractor already
+            // used by Best Upload Times. Unlike the browser-only path, this can
+            // still return video IDs and view counts when TikTok omits item_list.
+            if (count($posts) < 20) {
+                foreach ($this->ytDlpUserPosts($username) as $entry) {
+                    if (!is_array($entry)) continue;
+                    $id = (string) ($entry['id'] ?? '');
+                    if (!preg_match('/^[0-9]{15,22}$/', $id) || isset($posts[$id])) continue;
+                    $views = $this->number($entry['views'] ?? null);
+                    $likes = $this->number($entry['likes'] ?? null);
+                    $comments = $this->number($entry['comments'] ?? null);
+                    $shares = $this->number($entry['shares'] ?? null);
+                    $published = $this->number($entry['published_at'] ?? null);
+                    $caption = trim((string) ($entry['caption'] ?? ''));
+                    if ($views === null && $likes === null && $comments === null && $shares === null) continue;
+                    preg_match_all('/#[\\p{L}\\p{N}_.]+/u', $caption, $tagMatches);
+                    $posts[$id] = [
+                        'id' => $id,
+                        'url' => 'https://www.tiktok.com/@'.rawurlencode($username).'/video/'.$id,
+                        'caption' => $caption,
+                        'thumbnail' => $entry['thumbnail'] ?? null,
+                        'views' => $views,
+                        'likes' => $likes,
+                        'comments' => $comments,
+                        'shares' => $shares,
+                        'published_at' => $published,
+                        'hashtags' => array_values(array_unique($tagMatches[0] ?? [])),
+                        'engagement_rate' => $views > 0 && $likes !== null && $comments !== null && $shares !== null
+                            ? round((($likes + $comments + $shares) / $views) * 100, 2) : null,
+                        'source' => 'yt-dlp openbare videofeed',
+                    ];
+                }
+            }
+
             $posts = array_values($posts);
+            usort($posts, fn ($left, $right) => ($right['published_at'] ?? 0) <=> ($left['published_at'] ?? 0));            $posts = array_values($posts);
             usort($posts, fn ($left, $right) => ($right['published_at'] ?? 0) <=> ($left['published_at'] ?? 0));
             $posts = array_slice($posts, 0, 20);
 
