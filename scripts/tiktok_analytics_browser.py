@@ -48,52 +48,68 @@ def profile_user(state):
 
 
 def walk_items(root, username):
+    """Normalize public TikTok item records across known API schema variants."""
     results = {}
     stack = [(root, 0)]
     scanned = 0
-    while stack and scanned < 20000 and len(results) < 90:
+
+    def integer(*values):
+        for value in values:
+            if type(value) in (int, float) and value >= 0:
+                return int(value)
+            if isinstance(value, str) and value.isdigit():
+                return int(value)
+        return None
+
+    while stack and scanned < 30000 and len(results) < 90:
         node, depth = stack.pop()
         scanned += 1
-        if not isinstance(node, (list, dict)) or depth > 15:
+        if not isinstance(node, (dict, list)) or depth > 16:
             continue
         if isinstance(node, list):
             stack.extend((value, depth + 1) for value in node if isinstance(value, (dict, list)))
             continue
-        video_id = str(node.get("id") or node.get("itemId") or "")
-        stats = node.get("stats") or node.get("statsV2") or node.get("statistics")
+
+        video_id = str(node.get("id") or node.get("itemId") or node.get("item_id")
+                       or node.get("aweme_id") or node.get("video_id") or "")
+        stats = (node.get("stats") or node.get("statsV2") or node.get("stats_v2")
+                 or node.get("statistics"))
         if re.fullmatch(r"\d{15,22}", video_id) and isinstance(stats, dict):
-            author = node.get("author", {})
+            author = node.get("author") or node.get("authorInfo") or node.get("author_info") or {}
             if isinstance(author, dict):
-                author = author.get("uniqueId") or author.get("unique_id") or ""
+                author = (author.get("uniqueId") or author.get("unique_id")
+                          or author.get("username") or "")
             if not author or str(author).lower().lstrip("@") == username.lower():
-                views = stats.get("playCount", stats.get("viewCount"))
-                stamp = node.get("createTime") or node.get("create_time")
-                if not stamp:
+                views = integer(stats.get("playCount"), stats.get("play_count"),
+                                stats.get("viewCount"), stats.get("view_count"))
+                likes = integer(stats.get("diggCount"), stats.get("digg_count"),
+                                stats.get("likeCount"), stats.get("like_count"))
+                comments = integer(stats.get("commentCount"), stats.get("comment_count"))
+                shares = integer(stats.get("shareCount"), stats.get("share_count"))
+                stamp = integer(node.get("createTime"), node.get("create_time"),
+                                node.get("created_at"))
+                if stamp is None:
                     stamp = int(video_id) >> 32
-                try:
-                    if views is not None and 1577836800 < int(stamp) < 2150000000:
-                        video = node.get("video") if isinstance(node.get("video"), dict) else {}
-                        cover = video.get("cover") or video.get("originCover") or video.get("dynamicCover")
-                        if isinstance(cover, dict):
-                            urls = cover.get("urlList") or cover.get("url_list") or []
-                            cover = urls[0] if urls else cover.get("url")
-                        if isinstance(cover, list):
-                            cover = cover[0] if cover else None
-                        likes = stats.get("diggCount", stats.get("likeCount"))
-                        comments = stats.get("commentCount")
-                        shares = stats.get("shareCount")
-                        results[video_id] = {
-                            "id": video_id,
-                            "views": int(views),
-                            "likes": int(likes) if likes is not None else None,
-                            "comments": int(comments) if comments is not None else None,
-                            "shares": int(shares) if shares is not None else None,
-                            "caption": str(node.get("desc") or ""),
-                            "thumbnail": cover,
-                            "published_at": int(stamp),
-                        }
-                except (TypeError, ValueError, OverflowError):
-                    pass
+                if stamp and 1577836800 < stamp < 2150000000 and any(
+                    value is not None for value in (views, likes, comments, shares)
+                ):
+                    video = node.get("video") if isinstance(node.get("video"), dict) else {}
+                    cover = (video.get("cover") or video.get("originCover")
+                             or video.get("dynamicCover") or video.get("origin_cover")
+                             or node.get("cover"))
+                    if isinstance(cover, dict):
+                        urls = cover.get("urlList") or cover.get("url_list") or []
+                        cover = urls[0] if urls else cover.get("url")
+                    if isinstance(cover, list):
+                        cover = cover[0] if cover else None
+                    caption = (node.get("desc") or node.get("description")
+                               or node.get("title") or "")
+                    results[video_id] = {
+                        "id": video_id, "views": views, "likes": likes,
+                        "comments": comments, "shares": shares,
+                        "caption": str(caption), "thumbnail": cover,
+                        "published_at": stamp,
+                    }
         stack.extend((value, depth + 1) for value in node.values() if isinstance(value, (dict, list)))
     return results
 
