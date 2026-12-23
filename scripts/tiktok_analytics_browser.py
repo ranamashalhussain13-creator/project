@@ -351,7 +351,7 @@ def read_embed_feed(markup, username):
             continue
         for item in node["videoList"]:
             vid = str(item.get("id") or "")
-            if not re.fullmatch(r"\\d{15,22}", vid):
+            if not re.fullmatch(r"\d{15,22}", vid):
                 continue
             author = str(item.get("authorUniqueId") or username).lstrip("@")
             if author.lower() != username.lower():
