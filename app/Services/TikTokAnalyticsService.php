@@ -585,10 +585,11 @@ class TikTokAnalyticsService
             }
             $sources = array_values(array_unique(array_filter(array_merge(
                 array_map(fn ($post) => $post['source'] ?? 'TikTok openbare profielpagina', $posts),
-                $profileCounters['source'] ?? [] ? [(string) $profileCounters['source']] : []
+                $profileCounters['source'] ?? [] ? [(string) $profileCounters['source']] : [],
+                $countikAnalytics !== [] ? ['Countik openbare analytics-pagina'] : []
             ))));
 
-            if ($user === [] && $profileCounters === [] && $posts === []) {
+            if ($user === [] && $profileCounters === [] && $posts === [] && $countikAnalytics === []) {
                 throw new RuntimeException('TikTok leverde geen verifieerbare openbare profielgegevens. Probeer het later opnieuw.');
             }
 
