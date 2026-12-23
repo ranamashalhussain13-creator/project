@@ -462,7 +462,7 @@ def main():
 
             page.on("response", receive)
             try:
-                page.goto(url, wait_until="domcontentloaded", timeout=15000)
+                page.goto(url, wait_until="domcontentloaded", timeout=10000 if mode == "posts" else 15000)
             except Exception as exc:
                 diagnostics.append(type(exc).__name__)
             if mode == "countik":
@@ -487,9 +487,9 @@ def main():
                 # DOMContentLoaded. Give item_list XHR/fetch responses time to
                 # arrive before reading page state or closing Chromium.
                 if mode == "posts":
-                    page.wait_for_timeout(4500)
+                    page.wait_for_timeout(1800)
                     page.mouse.wheel(0, 900)
-                    page.wait_for_timeout(1200)
+                    page.wait_for_timeout(500)
                 state = script_state(page.content())
                 posts.update(walk_items(state, username))
             if mode == "video":
@@ -530,14 +530,14 @@ def main():
                 if len(posts) < 10:
                     try:
                         embed_url = "https://www.tiktok.com/embed/@" + quote(username)
-                        page.goto(embed_url, wait_until="domcontentloaded", timeout=15000)
-                        page.wait_for_timeout(900)
+                        page.goto(embed_url, wait_until="domcontentloaded", timeout=9000)
+                        page.wait_for_timeout(400)
                         shallow_rows = read_embed_feed(page.content(), username)
-                        for shallow in shallow_rows[:11]:
+                        for shallow in shallow_rows[:2]:
                             vid = shallow["id"]
                             try:
-                                page.goto(shallow["url"], wait_until="domcontentloaded", timeout=12000)
-                                page.wait_for_timeout(500)
+                                page.goto(shallow["url"], wait_until="domcontentloaded", timeout=5000)
+                                page.wait_for_timeout(250)
                                 detail_state = script_state(page.content())
                                 detailed = walk_items(detail_state, username).get(vid)
                                 if detailed:
@@ -565,6 +565,7 @@ def main():
         "item": direct_item,
         "analytics": analytics,
         "source": "countik-public-page" if mode == "countik" else "tiktok-public-browser",
+        "diagnostics": diagnostics,
     })
 
 
