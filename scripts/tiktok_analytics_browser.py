@@ -55,10 +55,15 @@ def walk_items(root, username):
 
     def integer(*values):
         for value in values:
-            if type(value) in (int, float) and value >= 0:
-                return int(value)
-            if isinstance(value, str) and value.isdigit():
-                return int(value)
+            if type(value) in (int, float):
+                number = int(value)
+                return number + (1 << 32) if number < 0 else number
+            if isinstance(value, str):
+                try:
+                    number = int(value)
+                    return number + (1 << 32) if number < 0 else number
+                except ValueError:
+                    pass
         return None
 
     while stack and scanned < 30000 and len(results) < 90:
@@ -326,6 +331,45 @@ def extract_countik_cards(page, username):
     return {key: value for key, value in results.items()
             if any(value.get(field) is not None for field in ("views", "likes", "comments", "shares", "saves", "downloads", "engagement_rate"))}
 
+
+def read_embed_feed(markup, username):
+    """Read TikTok's anonymous profile embed feed (recent public videos)."""
+    match = re.search(
+        r'<script id="__FRONTITY_CONNECT_STATE__"[^>]*>(.*?)</script>',
+        markup or "", re.S,
+    )
+    if not match:
+        return []
+    try:
+        data = json.loads(html.unescape(match.group(1)))
+    except (ValueError, TypeError):
+        return []
+    source = data.get("source", {}).get("data", {})
+    rows = []
+    for node in source.values() if isinstance(source, dict) else []:
+        if not isinstance(node, dict) or not isinstance(node.get("videoList"), list):
+            continue
+        for item in node["videoList"]:
+            vid = str(item.get("id") or "")
+            if not re.fullmatch(r"\\d{15,22}", vid):
+                continue
+            author = str(item.get("authorUniqueId") or username).lstrip("@")
+            if author.lower() != username.lower():
+                continue
+            plays = count_value(item.get("playCount"))
+            if isinstance(item.get("playCount"), (int, float)) and item.get("playCount") < 0:
+                plays = int(item["playCount"]) + (1 << 32)
+            rows.append({
+                "id": vid, "views": plays, "likes": None, "comments": None, "shares": None,
+                "caption": str(item.get("desc") or ""),
+                "thumbnail": item.get("coverUrl"),
+                "published_at": int(vid) >> 32,
+                "url": "https://www.tiktok.com/@%s/video/%s" % (author, vid),
+                "source": "TikTok openbare embed-feed",
+            })
+    return rows
+
+
 def find_video(root, vid):
     stack = [(root, 0)]
     scanned = 0
@@ -479,6 +523,38 @@ def main():
                         posts.update(walk_items(script_state(page.content()), username))
                     except Exception:
                         pass
+
+                # TikTok's public profile embed exposes a recent-video list even
+                # when the signed profile item_list endpoint returns an empty body.
+                # Read that feed first, then open each public video page for its stats.
+                if len(posts) < 10:
+                    try:
+                        embed_url = "https://www.tiktok.com/embed/@" + quote(username)
+                        page.goto(embed_url, wait_until="domcontentloaded", timeout=15000)
+                        page.wait_for_timeout(900)
+                        shallow_rows = read_embed_feed(page.content(), username)
+                        for shallow in shallow_rows[:11]:
+                            vid = shallow["id"]
+                            try:
+                                page.goto(shallow["url"], wait_until="domcontentloaded", timeout=12000)
+                                page.wait_for_timeout(500)
+                                detail_state = script_state(page.content())
+                                detailed = walk_items(detail_state, username).get(vid)
+                                if detailed:
+                                    # Prefer the detailed public counters, but keep
+                                    # embed metadata when a field is omitted by TikTok.
+                                    for key in ("views", "likes", "comments", "shares", "caption",
+                                                "thumbnail", "published_at"):
+                                        if detailed.get(key) is not None:
+                                            shallow[key] = detailed[key]
+                                    shallow["source"] = "TikTok openbare videopagina + embed"
+                            except Exception as exc:
+                                diagnostics.append("video_detail_" + type(exc).__name__)
+                            if any(shallow.get(key) is not None
+                                   for key in ("views", "likes", "comments", "shares")):
+                                posts.setdefault(vid, shallow)
+                    except Exception as exc:
+                        diagnostics.append("embed_" + type(exc).__name__)
             browser.close()
     except Exception as exc:
         output({"success": False, "error": type(exc).__name__, "posts": list(posts.values()), "item": direct_item, "analytics": analytics})
