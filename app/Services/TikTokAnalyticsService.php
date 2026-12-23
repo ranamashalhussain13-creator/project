@@ -244,6 +244,139 @@ class TikTokAnalyticsService
         });
     }
 
+
+    /**
+     * Public creator intelligence assembled from TikTok's public profile page.
+     * Missing fields stay null; this endpoint never fabricates private analytics.
+     */
+    public function profile(string $username, TikTokVideoStatsService $counter): array
+    {
+        $username = ltrim(trim($username), '@');
+        if (!preg_match('/^[A-Za-z0-9._]{1,24}$/', $username)) {
+            throw new RuntimeException('Ongeldige TikTok-gebruikersnaam.');
+        }
+
+        return Cache::remember('mashal:profile-intelligence:v1:'.strtolower($username), now()->addMinutes(3), function () use ($username, $counter) {
+            $state = $this->publicPage('https://www.tiktok.com/@'.rawurlencode($username).'?lang=en') ?? [];
+            $scope = $state['__DEFAULT_SCOPE__'] ?? [];
+            $detail = $scope['webapp.user-detail'] ?? $scope['webapp.user-detail'] ?? [];
+            $userInfo = $detail['userInfo'] ?? $detail['user_info'] ?? [];
+            $user = is_array($userInfo['user'] ?? null) ? $userInfo['user'] : [];
+            $profileStats = is_array($userInfo['stats'] ?? null) ? $userInfo['stats'] : [];
+
+            if ($user === []) {
+                $stack = [$state];
+                $visited = 0;
+                while ($stack !== [] && ++$visited < 12000) {
+                    $node = array_pop($stack);
+                    if (!is_array($node)) continue;
+                    if (is_array($node['user'] ?? null) && is_array($node['stats'] ?? null)) {
+                        $candidate = $node['user'];
+                        $candidateName = (string) ($candidate['uniqueId'] ?? $candidate['unique_id'] ?? '');
+                        if ($candidateName !== '' && strcasecmp($candidateName, $username) === 0) {
+                            $user = $candidate;
+                            $profileStats = $node['stats'];
+                            break;
+                        }
+                    }
+                    foreach ($node as $child) if (is_array($child)) $stack[] = $child;
+                }
+            }
+
+            $posts = [];
+            $stack = [$state];
+            $visited = 0;
+            while ($stack !== [] && ++$visited < 30000 && count($posts) < 60) {
+                $node = array_pop($stack);
+                if (!is_array($node)) continue;
+                $id = (string) ($node['id'] ?? '');
+                $postStats = $node['stats'] ?? $node['statsV2'] ?? $node['statistics'] ?? null;
+                if (preg_match('/^[0-9]{15,22}$/', $id) && is_array($postStats)) {
+                    $author = $node['author'] ?? [];
+                    $authorName = is_array($author) ? ($author['uniqueId'] ?? $author['unique_id'] ?? '') : $author;
+                    if ($authorName === '' || strcasecmp(ltrim((string) $authorName, '@'), $username) === 0) {
+                        $views = $this->number($postStats['playCount'] ?? $postStats['viewCount'] ?? null);
+                        $likes = $this->number($postStats['diggCount'] ?? $postStats['likeCount'] ?? null);
+                        $comments = $this->number($postStats['commentCount'] ?? null);
+                        $shares = $this->number($postStats['shareCount'] ?? null);
+                        $published = $this->number($node['createTime'] ?? $node['create_time'] ?? null);
+                        if ($published === null) $published = intdiv((int) $id, 4294967296);
+                        $video = is_array($node['video'] ?? null) ? $node['video'] : [];
+                        $caption = trim((string) ($node['desc'] ?? ''));
+                        preg_match_all('/#[\\p{L}\\p{N}_.]+/u', $caption, $matches);
+                        if ($views !== null || $likes !== null || $comments !== null || $shares !== null) {
+                            $posts[$id] = [
+                                'id' => $id,
+                                'url' => 'https://www.tiktok.com/@'.rawurlencode($username).'/video/'.$id,
+                                'caption' => $caption,
+                                'thumbnail' => $video['cover'] ?? $video['originCover'] ?? $video['dynamicCover'] ?? null,
+                                'views' => $views,
+                                'likes' => $likes,
+                                'comments' => $comments,
+                                'shares' => $shares,
+                                'published_at' => $published,
+                                'hashtags' => array_values(array_unique($matches[0] ?? [])),
+                                'engagement_rate' => $views && $views > 0 && $likes !== null && $comments !== null && $shares !== null
+                                    ? round((($likes + $comments + $shares) / $views) * 100, 2) : null,
+                            ];
+                        }
+                    }
+                }
+                foreach ($node as $child) if (is_array($child)) $stack[] = $child;
+            }
+
+            $posts = array_values($posts);
+            usort($posts, fn ($left, $right) => ($right['published_at'] ?? 0) <=> ($left['published_at'] ?? 0));
+            $posts = array_slice($posts, 0, 30);
+
+            $profileCounters = [];
+            try { $profileCounters = $counter->getLiveFollowerCardStats($username); } catch (Throwable $e) { /* public fallback unavailable */ }
+            $followers = $this->number($profileStats['followerCount'] ?? $profileCounters['followers'] ?? null);
+            $totalLikes = $this->number($profileStats['heartCount'] ?? $profileStats['heart'] ?? $profileCounters['likes'] ?? null);
+            $following = $this->number($profileStats['followingCount'] ?? $profileCounters['following'] ?? null);
+            $videoCount = $this->number($profileStats['videoCount'] ?? $profileCounters['videos'] ?? null);
+
+            $totals = ['views' => 0, 'likes' => 0, 'comments' => 0, 'shares' => 0];
+            $counts = ['views' => 0, 'likes' => 0, 'comments' => 0, 'shares' => 0];
+            $tagCounts = [];
+            foreach ($posts as $post) {
+                foreach ($totals as $key => $unused) {
+                    if ($post[$key] !== null) { $totals[$key] += $post[$key]; $counts[$key]++; }
+                }
+                foreach ($post['hashtags'] as $tag) $tagCounts[$tag] = ($tagCounts[$tag] ?? 0) + 1;
+            }
+            arsort($tagCounts);
+            $averages = [];
+            foreach ($totals as $key => $sum) $averages[$key] = $counts[$key] ? (int) round($sum / $counts[$key]) : null;
+            $engagement = $totals['views'] > 0 && $counts['likes'] && $counts['comments'] && $counts['shares']
+                ? round((($totals['likes'] + $totals['comments'] + $totals['shares']) / $totals['views']) * 100, 2) : null;
+            $rate = function (string $key) use ($totals, $counts): ?float {
+                return $totals['views'] > 0 && $counts[$key] ? round(($totals[$key] / $totals['views']) * 100, 2) : null;
+            };
+
+            if ($user === [] && $profileCounters === [] && $posts === []) {
+                throw new RuntimeException('TikTok leverde geen verifieerbare openbare profielgegevens. Probeer het later opnieuw.');
+            }
+
+            return [
+                'username' => $username,
+                'display_name' => $user['nickname'] ?? $profileCounters['display_name'] ?? $username,
+                'avatar_url' => $user['avatarLarger'] ?? $user['avatarMedium'] ?? $user['avatarThumb'] ?? $profileCounters['avatar_url'] ?? null,
+                'bio' => $user['signature'] ?? null,
+                'verified' => (bool) ($user['verified'] ?? false),
+                'profile' => ['followers' => $followers, 'likes' => $totalLikes, 'following' => $following, 'videos' => $videoCount],
+                'sample_size' => count($posts),
+                'averages' => $averages,
+                'engagement_rate' => $engagement,
+                'rates' => ['likes' => $rate('likes'), 'comments' => $rate('comments'), 'shares' => $rate('shares')],
+                'hashtags' => array_slice(array_map(fn ($tag, $count) => ['tag' => $tag, 'count' => $count], array_keys($tagCounts), array_values($tagCounts)), 0, 12),
+                'posts' => $posts,
+                'source' => 'TikTok openbare profielpagina',
+                'updated_at' => now()->toIso8601String(),
+            ];
+        });
+    }
+
     public function postingTimes(string $username, string $timezone = 'UTC'): array
     {
         if (!in_array($timezone, timezone_identifiers_list(), true) && $timezone !== 'UTC') {
