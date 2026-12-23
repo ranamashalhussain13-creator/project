@@ -79,12 +79,15 @@ def walk_items(root, username):
                             cover = urls[0] if urls else cover.get("url")
                         if isinstance(cover, list):
                             cover = cover[0] if cover else None
+                        likes = stats.get("diggCount", stats.get("likeCount"))
+                        comments = stats.get("commentCount")
+                        shares = stats.get("shareCount")
                         results[video_id] = {
                             "id": video_id,
                             "views": int(views),
-                            "likes": int(stats.get("diggCount", stats.get("likeCount", 0)) or 0),
-                            "comments": int(stats.get("commentCount", 0) or 0),
-                            "shares": int(stats.get("shareCount", 0) or 0),
+                            "likes": int(likes) if likes is not None else None,
+                            "comments": int(comments) if comments is not None else None,
+                            "shares": int(shares) if shares is not None else None,
                             "caption": str(node.get("desc") or ""),
                             "thumbnail": cover,
                             "published_at": int(stamp),
