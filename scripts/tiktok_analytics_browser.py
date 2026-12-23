@@ -456,10 +456,17 @@ def main():
             except Exception as exc:
                 diagnostics.append(type(exc).__name__)
             if mode == "countik":
-                page.wait_for_timeout(5000)
-                for _ in range(2):
-                    page.mouse.wheel(0, 900)
-                    page.wait_for_timeout(900)
+                # Countik renders its report and recent-post cards client-side.
+                # Wait for the report hydration and progressively reveal lazy cards.
+                try:
+                    page.wait_for_load_state("networkidle", timeout=7000)
+                except Exception:
+                    pass
+                page.wait_for_timeout(6500)
+                for _ in range(3):
+                    page.mouse.wheel(0, 1100)
+                    page.wait_for_timeout(1300)
+                page.wait_for_timeout(1800)
                 analytics = extract_countik_analytics(page, username)
                 state = script_state(page.content())
                 posts.update(walk_countik_items(state, username))
