@@ -489,6 +489,17 @@ class TikTokAnalyticsService
             $averageLastTenEngagement = count($lastTenRates)
                 ? round(array_sum($lastTenRates) / count($lastTenRates), 2)
                 : null;
+            // Illustrative sponsored-post range only: a transparent $10-$30
+            // CPM assumption applied to observed average views, not actual income.
+            $averageViews = $averages['views'] ?? null;
+            $sponsoredEstimate = $averageViews !== null
+                ? [
+                    'currency' => 'USD',
+                    'minimum' => round(($averageViews / 1000) * 10, 2),
+                    'maximum' => round(($averageViews / 1000) * 30, 2),
+                    'basis' => 'Illustrative $10-$30 CPM applied to observed average views; actual offers vary by niche, audience and country.',
+                ]
+                : null;
             $sources = array_values(array_unique(array_filter(array_merge(
                 array_map(fn ($post) => $post['source'] ?? 'TikTok openbare profielpagina', $posts),
                 $profileCounters['source'] ?? [] ? [(string) $profileCounters['source']] : []
@@ -511,6 +522,7 @@ class TikTokAnalyticsService
                 'rates' => ['likes' => $rate('likes'), 'comments' => $rate('comments'), 'shares' => $rate('shares')],
                 'average_engagement_last_10' => $averageLastTenEngagement,
                 'last_10_sample_size' => count($lastTenRates),
+                'estimated_sponsored_post_earnings' => $sponsoredEstimate,
                 'hashtags' => array_slice(array_map(fn ($tag, $count) => ['tag' => $tag, 'count' => $count], array_keys($tagCounts), array_values($tagCounts)), 0, 12),
                 'mentions' => array_slice(array_map(fn ($name, $count) => ['username' => $name, 'count' => $count], array_keys($mentionCounts), array_values($mentionCounts)), 0, 12),
                 'posts' => $posts,
