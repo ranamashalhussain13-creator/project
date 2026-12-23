@@ -199,6 +199,148 @@ def extract_countik_cards(page, username):
     return results
 
 
+
+def extract_countik_analytics(page, username):
+    """Read the visible public Countik report without inventing missing metrics."""
+    try:
+        text = page.locator("body").inner_text(timeout=5000)
+    except Exception:
+        text = ""
+    clean = re.sub(r"[ \t]+", " ", text)
+    clean = re.sub(r"\n{2,}", "\n", clean)
+
+    def number_after(label, percent=False):
+        pattern = re.escape(label) + r"\s*[:：]?\s*([$€£]?\s*[0-9][0-9,.\s]*\s*[KMB]?\s*%?)"
+        match = re.search(pattern, clean, re.I)
+        if not match:
+            return None
+        raw = match.group(1).replace("$", "").replace("€", "").replace("£", "").strip()
+        if percent:
+            raw = raw.replace("%", "").replace(",", ".")
+            try:
+                return float(raw)
+            except ValueError:
+                return None
+        return count_value(raw)
+
+    def section_lines(start_labels, end_labels):
+        lower = clean.lower()
+        start = -1
+        for label in start_labels:
+            pos = lower.find(label.lower())
+            if pos >= 0 and (start < 0 or pos < start):
+                start = pos + len(label)
+        if start < 0:
+            return []
+        ends = [lower.find(label.lower(), start) for label in end_labels]
+        ends = [pos for pos in ends if pos >= 0]
+        end = min(ends) if ends else len(clean)
+        return [line.strip() for line in clean[start:end].splitlines() if line.strip()]
+
+    hashtags = []
+    for line in section_lines(["Most Used Hashtags"], ["Earnings", "Recent Posts"]):
+        match = re.search(r"(#[\w.]+)\s*(?:\((\d+)\)|[·|]\s*(\d+))?", line)
+        if match:
+            hashtags.append({"tag": match.group(1), "count": int(match.group(2) or match.group(3) or 1)})
+
+    mentions = []
+    for line in section_lines(["Most Mentioned", "Most Used Mentions", "Mentions"], ["Earnings", "Recent Posts"]):
+        match = re.search(r"(@[\w.]+)\s*(?:\((\d+)\)|[·|]\s*(\d+))?", line)
+        if match:
+            mentions.append({"username": match.group(1), "count": int(match.group(2) or match.group(3) or 1)})
+
+    earnings = None
+    earn_match = re.search(r"([$€£])\s*([0-9][0-9,.]*)\s*[-–]\s*([$€£])?\s*([0-9][0-9,.]*)\s*(USD|EUR|GBP)?\s*/?\s*per\s+post", clean, re.I)
+    if earn_match:
+        try:
+            earnings = {
+                "currency": {"$": "USD", "€": "EUR", "£": "GBP"}.get(earn_match.group(1), earn_match.group(5) or "USD"),
+                "minimum": float(earn_match.group(2).replace(",", "")),
+                "maximum": float(earn_match.group(4).replace(",", "")),
+                "basis": "Countik openbare schatting per gesponsorde post.",
+            }
+        except ValueError:
+            pass
+
+    return {
+        "profile": {
+            "followers": number_after("Total Followers"),
+            "likes": number_after("Total Likes"),
+            "videos": number_after("Total Videos"),
+            "following": number_after("Following"),
+        },
+        "averages": {
+            "views": number_after("Avg. Views"),
+            "likes": number_after("Avg. Likes"),
+            "comments": number_after("Avg. Comments"),
+            "shares": number_after("Avg. Shares"),
+        },
+        "rates": {
+            "overall": number_after("Overall Engagement", True),
+            "likes": number_after("Likes Rate", True),
+            "comments": number_after("Comments Rate", True),
+            "shares": number_after("Shares Rate", True),
+        },
+        "average_engagement_last_10": number_after("Average Engagement", True),
+        "estimated_sponsored_post_earnings": earnings,
+        "hashtags": hashtags[:20],
+        "mentions": mentions[:20],
+        "raw_excerpt": clean[:12000],
+    }
+
+
+def extract_countik_cards(page, username):
+    results = {}
+    try:
+        cards = page.locator("a[href*='/video/']").evaluate_all("""els => els.map(a => {
+            let n = a, best = a;
+            for (let i=0; i<8 && n; i++, n=n.parentElement) {
+                const t = (n.innerText || '').trim();
+                if (t.length > (best.innerText || '').trim().length && t.length < 2600) best = n;
+            }
+            const video = best.querySelector('video');
+            return {href:a.href, text:(best.innerText || '').trim(),
+                    image:(best.querySelector('img') || {}).src || null,
+                    video:video ? (video.currentSrc || video.src || null) : null};
+        })""")
+    except Exception:
+        return results
+    for card in cards:
+        href = str(card.get("href") or "")
+        match = re.search(r"/video/(\d{15,22})", href)
+        if not match:
+            continue
+        vid = match.group(1)
+        body = str(card.get("text") or "")
+        def labelled(pattern, percent=False):
+            found = re.search(pattern + r"\s*[:：]?\s*([0-9][0-9,.]*\s*[KMB]?\s*%?)", body, re.I)
+            if not found:
+                return None
+            raw = found.group(1).strip()
+            if percent:
+                try:
+                    return float(raw.replace("%", "").replace(",", "."))
+                except ValueError:
+                    return None
+            return count_value(raw)
+        results[vid] = {
+            "id": vid,
+            "views": labelled(r"views?"),
+            "likes": labelled(r"likes?"),
+            "comments": labelled(r"comments?"),
+            "shares": labelled(r"shares?"),
+            "saves": labelled(r"saves?|bookmarks?"),
+            "downloads": labelled(r"downloads?"),
+            "engagement_rate": labelled(r"engagement\s+rate", True),
+            "caption": body[:900],
+            "thumbnail": card.get("image"),
+            "video": card.get("video"),
+            "published_at": int(vid) >> 32,
+            "url": href,
+        }
+    return {key: value for key, value in results.items()
+            if any(value.get(field) is not None for field in ("views", "likes", "comments", "shares"))}
+
 def find_video(root, vid):
     stack = [(root, 0)]
     scanned = 0
@@ -245,6 +387,7 @@ def main():
 
     executable = os.environ.get("CHROMIUM_PATH") or shutil.which("chromium") or shutil.which("chromium-browser")
     posts = {}
+    analytics = {}
     direct_item = None
     diagnostics = []
     try:
@@ -298,11 +441,11 @@ def main():
                 for _ in range(2):
                     page.mouse.wheel(0, 900)
                     page.wait_for_timeout(900)
+                analytics = extract_countik_analytics(page, username)
                 state = script_state(page.content())
                 posts.update(walk_countik_items(state, username))
                 posts.update(walk_items(state, username))
-                if not posts:
-                    posts.update(extract_countik_cards(page, username))
+                posts.update(extract_countik_cards(page, username))
             else:
                 # TikTok hydrates the public profile feed asynchronously after
                 # DOMContentLoaded. Give item_list XHR/fetch responses time to
@@ -346,12 +489,13 @@ def main():
                         pass
             browser.close()
     except Exception as exc:
-        output({"success": False, "error": type(exc).__name__, "posts": list(posts.values()), "item": direct_item})
+        output({"success": False, "error": type(exc).__name__, "posts": list(posts.values()), "item": direct_item, "analytics": analytics})
 
     output({
         "success": bool(posts) if mode in ("posts", "countik") else isinstance(direct_item, dict),
         "posts": sorted(posts.values(), key=lambda x: -(x.get("published_at") or 0))[:60],
         "item": direct_item,
+        "analytics": analytics,
         "source": "countik-public-page" if mode == "countik" else "tiktok-public-browser",
     })
 
