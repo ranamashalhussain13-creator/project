@@ -72,9 +72,21 @@ def walk_items(root, username):
                     stamp = int(video_id) >> 32
                 try:
                     if views is not None and 1577836800 < int(stamp) < 2150000000:
+                        video = node.get("video") if isinstance(node.get("video"), dict) else {}
+                        cover = video.get("cover") or video.get("originCover") or video.get("dynamicCover")
+                        if isinstance(cover, dict):
+                            urls = cover.get("urlList") or cover.get("url_list") or []
+                            cover = urls[0] if urls else cover.get("url")
+                        if isinstance(cover, list):
+                            cover = cover[0] if cover else None
                         results[video_id] = {
                             "id": video_id,
                             "views": int(views),
+                            "likes": int(stats.get("diggCount", stats.get("likeCount", 0)) or 0),
+                            "comments": int(stats.get("commentCount", 0) or 0),
+                            "shares": int(stats.get("shareCount", 0) or 0),
+                            "caption": str(node.get("desc") or ""),
+                            "thumbnail": cover,
                             "published_at": int(stamp),
                         }
                 except (TypeError, ValueError, OverflowError):
