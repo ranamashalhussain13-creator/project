@@ -656,6 +656,7 @@
                     </div>
                 </div>
             </div>
+            @include('tools.partials.tiktok-profile-analysis', ['username' => $username])
         @else
             <div class="tfc-empty">
                 <strong>{{ __('Start een TikTok Live Follower Count') }}</strong>
