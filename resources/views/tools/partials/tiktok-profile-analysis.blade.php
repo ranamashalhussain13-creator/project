@@ -33,6 +33,56 @@
 .ms-intel-source{padding-top:13px;border-top:1px solid rgba(255,255,255,.06);color:#8e8375}
 @media(max-width:600px){.ms-intel-head{align-items:flex-start;flex-direction:column}.ms-intel-head>div:last-child{width:100%}.ms-intel-refresh{flex:1}.ms-intel-chart{padding:16px 10px 12px;border-radius:16px}.ms-intel-chart-bars{height:190px;gap:3px;padding-inline:1px}.ms-intel-chart-value{font-size:8px;letter-spacing:-.04em}.ms-intel-chart-bar{width:72%;border-radius:5px 5px 0 0}.ms-intel-chart-index{font-size:9px}.ms-intel-section{margin-top:25px}}
 @media(prefers-reduced-motion:reduce){.ms-intel-metric,.ms-intel-post,.ms-intel-chart-bar,.ms-intel-refresh{transition:none}}
+
+/* MASHAL STUDIO / CREATOR INTELLIGENCE — graphite + electric spectrum */
+.ms-profile-intel{--ms-accent:#8b7cff;--ms-accent-2:#38d9ff;--ms-ink:#080a12;--ms-text:#f4f6ff;--ms-dim:#8790a7;color:var(--ms-text)}
+.ms-intel-panel{position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba(139,124,255,.2);border-radius:26px;background:radial-gradient(ellipse at 86% -8%,rgba(100,83,255,.2),transparent 36%),radial-gradient(ellipse at 4% 55%,rgba(28,186,255,.075),transparent 32%),linear-gradient(145deg,#111522 0%,#090c15 58%,#070910 100%);box-shadow:0 30px 90px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.055)}
+.ms-intel-panel:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(115deg,transparent 15%,rgba(255,255,255,.018) 48%,transparent 72%);pointer-events:none}
+.ms-intel-head{align-items:center;padding-bottom:20px;border-bottom:1px solid rgba(255,255,255,.075)}
+.ms-intel-eyebrow{display:flex;align-items:center;gap:9px;color:#a99dff}.ms-intel-eyebrow:before{content:"";width:20px;height:1px;background:linear-gradient(90deg,#8b7cff,#38d9ff)}
+.ms-intel-heading{color:#f7f8ff;font-size:clamp(26px,4vw,38px);line-height:1.04;letter-spacing:-.065em}
+.ms-intel-sub{color:#929bb1;font-size:12px}
+.ms-intel-refresh{border:1px solid rgba(139,124,255,.34);border-radius:12px;background:linear-gradient(135deg,rgba(139,124,255,.19),rgba(56,217,255,.07));color:#dcd8ff;padding:10px 15px;transition:transform .22s,border-color .22s,box-shadow .22s}
+.ms-intel-refresh:hover{transform:translateY(-2px);border-color:rgba(56,217,255,.65);box-shadow:0 8px 26px rgba(95,105,255,.16)}
+.ms-intel-identity{padding:18px 20px;border-radius:19px;border:1px solid rgba(139,124,255,.19);background:linear-gradient(110deg,rgba(139,124,255,.10),rgba(56,217,255,.035) 55%,rgba(255,255,255,.018))}
+.ms-intel-avatar{width:66px;height:66px;border:2px solid rgba(139,124,255,.7);box-shadow:0 0 0 5px rgba(139,124,255,.09),0 0 26px rgba(100,110,255,.16)}
+.ms-intel-identity strong,.ms-intel-section-title{color:#f3f5ff}
+.ms-intel-identity small,.ms-intel-identity p{color:#9ba4b9}
+.ms-intel-grid{gap:11px}
+.ms-intel-metric{position:relative;overflow:hidden;padding:18px;border:1px solid rgba(255,255,255,.075);border-radius:18px;background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.012));box-shadow:inset 0 1px rgba(255,255,255,.04);transition:transform .22s,border-color .22s,background .22s}
+.ms-intel-metric:after{content:"";position:absolute;top:0;left:16px;right:16px;height:1px;background:linear-gradient(90deg,transparent,rgba(139,124,255,.5),rgba(56,217,255,.35),transparent);opacity:.7}
+.ms-intel-metric:hover{transform:translateY(-4px);border-color:rgba(139,124,255,.34);background:linear-gradient(145deg,rgba(139,124,255,.10),rgba(255,255,255,.018))}
+.ms-intel-metric label{color:#929bb2;font-size:9px;letter-spacing:.17em}
+.ms-intel-metric strong{color:#f4f6ff;font-size:clamp(21px,3vw,30px);letter-spacing:-.05em}
+.ms-intel-section{margin-top:30px}
+.ms-intel-section-title{font-size:15px;letter-spacing:-.025em}
+.ms-intel-section-title>span{display:flex;align-items:center;gap:10px}
+.ms-intel-section-title>span:before{content:"";width:3px;height:17px;border-radius:5px;background:linear-gradient(#8b7cff,#38d9ff);box-shadow:0 0 12px rgba(139,124,255,.55)}
+.ms-intel-section-title small{color:#7f8aa2}
+.ms-intel-rate{padding:17px;border:1px solid rgba(139,124,255,.17);border-radius:16px;background:linear-gradient(145deg,rgba(139,124,255,.11),rgba(56,217,255,.035))}
+.ms-intel-rate span{color:#9da6bd}.ms-intel-rate b{color:#a99dff;font-size:22px}
+.ms-intel-chart{position:relative;overflow:hidden;padding:21px 18px 15px;border:1px solid rgba(139,124,255,.22);border-radius:21px;background:radial-gradient(ellipse at 50% 0,rgba(106,91,255,.15),transparent 48%),linear-gradient(155deg,#111625,#0a0e18 72%);box-shadow:inset 0 1px rgba(255,255,255,.055),0 20px 50px rgba(0,0,0,.22)}
+.ms-intel-chart:after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 20%,rgba(255,255,255,.018) 50%,transparent 78%);pointer-events:none}
+.ms-intel-chart-legend{justify-content:flex-start;margin:0 0 20px 4px;color:#b8c0d3;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.ms-intel-chart-swatch{width:9px;height:9px;border-radius:3px;background:linear-gradient(135deg,#a99dff,#38d9ff);box-shadow:0 0 15px rgba(139,124,255,.55)}
+.ms-intel-chart-bars{position:relative;height:238px;gap:clamp(4px,1.3vw,13px);padding:14px 5px 0;border:0;border-bottom:1px solid rgba(139,154,190,.25);background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),rgba(151,164,197,.09) calc(25% - 1px),rgba(151,164,197,.09) 25%)}
+.ms-intel-chart-col{justify-content:flex-end;gap:8px}
+.ms-intel-chart-value{color:#d9d5ff;font-size:clamp(8px,1.65vw,11px);font-weight:800;text-shadow:0 0 16px rgba(139,124,255,.22);font-variant-numeric:tabular-nums}
+.ms-intel-chart-bar{position:relative;width:min(72%,32px);min-height:4px;border:1px solid rgba(210,205,255,.34);border-bottom:0;border-radius:7px 7px 0 0;background:linear-gradient(180deg,#c7c0ff 0%,#8b7cff 38%,#5147c8 100%);box-shadow:0 0 18px rgba(117,103,255,.22),inset 0 1px rgba(255,255,255,.5);transition:filter .2s,box-shadow .2s,transform .2s}
+.ms-intel-chart-bar:before{content:"";position:absolute;top:0;left:20%;right:20%;height:2px;border-radius:9px;background:#fff;opacity:.72;filter:blur(1px)}
+.ms-intel-chart-col:hover .ms-intel-chart-bar{filter:brightness(1.2);transform:scaleX(1.08);box-shadow:0 0 28px rgba(117,103,255,.45),0 0 9px rgba(56,217,255,.22)}
+.ms-intel-chart-bars[style*="height: auto"]{margin-top:10px}
+.ms-intel-chart-index{color:#8994ad;font-size:10px;font-weight:700;text-align:center}
+.ms-intel-chart-empty{padding:34px 14px;border:1px dashed rgba(139,124,255,.25);border-radius:15px;color:#929bb1;background:rgba(255,255,255,.015)}
+.ms-intel-estimate{border:1px solid rgba(139,124,255,.2);border-radius:18px;background:radial-gradient(ellipse at 100% 0,rgba(139,124,255,.14),transparent 55%),linear-gradient(120deg,rgba(139,124,255,.08),rgba(255,255,255,.018))}
+.ms-intel-estimate b{color:#c3bcff}
+.ms-intel-tags{gap:9px}.ms-intel-tag{border:1px solid rgba(139,124,255,.2);border-radius:10px;background:rgba(139,124,255,.075);color:#c9c4ff}
+.ms-intel-post{border:1px solid rgba(255,255,255,.075);border-radius:17px;background:linear-gradient(150deg,#151b2a,#0c101a);transition:transform .22s,border-color .22s,box-shadow .22s}
+.ms-intel-post:hover{transform:translateY(-4px);border-color:rgba(139,124,255,.35);box-shadow:0 14px 32px rgba(0,0,0,.22)}
+.ms-intel-caption{color:#e4e8f4}.ms-intel-poststats span{color:#8f9ab1}.ms-intel-poststats b{color:#eef0ff}.ms-intel-postrate{color:#a99dff}
+.ms-intel-source{padding-top:14px;border-top:1px solid rgba(255,255,255,.065);color:#78839b}
+@media(max-width:600px){.ms-intel-head{align-items:flex-start;flex-direction:column}.ms-intel-head>div:last-child{width:100%}.ms-intel-refresh{flex:1}.ms-intel-chart{padding:17px 10px 13px;border-radius:17px}.ms-intel-chart-bars{height:195px;gap:3px;padding-inline:1px}.ms-intel-chart-value{font-size:8px;letter-spacing:-.04em}.ms-intel-chart-bar{width:72%;border-radius:5px 5px 0 0}.ms-intel-chart-index{font-size:9px}.ms-intel-section{margin-top:25px}}
+@media(prefers-reduced-motion:reduce){.ms-intel-metric,.ms-intel-post,.ms-intel-chart-bar,.ms-intel-refresh{transition:none}}
 </style>
 @endonce
 
