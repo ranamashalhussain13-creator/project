@@ -256,7 +256,8 @@ class TikTokAnalyticsService
             throw new RuntimeException('Ongeldige TikTok-gebruikersnaam.');
         }
 
-        $cacheKey = 'mashal:profile-intelligence:v3:'.strtolower($username);\n        $result = Cache::remember($cacheKey, now()->addMinutes(3), function () use ($username, $counter) {
+        $cacheKey = 'mashal:profile-intelligence:v3:'.strtolower($username);
+        $result = Cache::remember($cacheKey, now()->addMinutes(3), function () use ($username, $counter) {
             $state = $this->publicPage('https://www.tiktok.com/@'.rawurlencode($username).'?lang=en') ?? [];
             $scope = $state['__DEFAULT_SCOPE__'] ?? [];
             $detail = $scope['webapp.user-detail'] ?? $scope['webapp.user-detail'] ?? [];
@@ -420,6 +421,37 @@ class TikTokAnalyticsService
                 }
             }
 
+            // Countik public report fallback: collect only the fields its page actually exposes.
+            if (count($posts) < 20) {
+                $countik = $this->browserData('countik', $username);
+                foreach ($countik['posts'] ?? [] as $row) {
+                    if (!is_array($row)) continue;
+                    $id = (string) ($row['id'] ?? '');
+                    if (!preg_match('/^[0-9]{15,22}$/', $id) || isset($posts[$id])) continue;
+                    $views = $this->number($row['views'] ?? null);
+                    $likes = $this->number($row['likes'] ?? null);
+                    $comments = $this->number($row['comments'] ?? null);
+                    $shares = $this->number($row['shares'] ?? null);
+                    if ($views === null && $likes === null && $comments === null && $shares === null) continue;
+                    $caption = trim((string) ($row['caption'] ?? ''));
+                    preg_match_all('/#[\p{L}\p{N}_.]+/u', $caption, $tagMatches);
+                    $published = $this->number($row['published_at'] ?? null);
+                    if ($published === null) $published = intdiv((int) $id, 4294967296);
+                    $posts[$id] = [
+                        'id' => $id,
+                        'url' => 'https://www.tiktok.com/@'.rawurlencode($username).'/video/'.$id,
+                        'caption' => $caption,
+                        'thumbnail' => $row['thumbnail'] ?? null,
+                        'views' => $views, 'likes' => $likes, 'comments' => $comments, 'shares' => $shares,
+                        'published_at' => $published,
+                        'hashtags' => array_values(array_unique($tagMatches[0] ?? [])),
+                        'engagement_rate' => $views > 0 && $likes !== null && $comments !== null && $shares !== null
+                            ? round((($likes + $comments + $shares) / $views) * 100, 2) : null,
+                        'source' => 'Countik openbare analytics-pagina',
+                    ];
+                }
+            }
+
             // Final public-only fallback: reuse the yt-dlp profile extractor already
             // used by Best Upload Times. Unlike the browser-only path, this can
             // still return video IDs and view counts when TikTok omits item_list.
@@ -551,6 +583,13 @@ class TikTokAnalyticsService
                 'updated_at' => now()->toIso8601String(),
             ];
         });
+
+        // Empty public feeds are retried on the next request, not cached as valid analytics.
+        if (($result['sample_size'] ?? 0) === 0) {
+            Cache::forget($cacheKey);
+        }
+
+        return $result;
     }
 
     public function postingTimes(string $username, string $timezone = 'UTC'): array
