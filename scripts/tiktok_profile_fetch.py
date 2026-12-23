@@ -45,7 +45,9 @@ def main():
         "retries": 0,
         "extractor_retries": 0,
         "ignoreerrors": True,
-        "extract_flat": "in_playlist",
+        # Request full public metadata for each listed video so Creator
+        # Intelligence can calculate engagement and inspect captions.
+        "extract_flat": False,
     }
 
     try:
@@ -80,8 +82,21 @@ def main():
             when = int(video_id) >> 32
         if views is None or when is None or not 1577836800 < when < time.time() + 86400:
             continue
+        stats = item.get("statistics") if isinstance(item.get("statistics"), dict) else {}
+        likes = as_int(item.get("like_count", item.get("digg_count", stats.get("diggCount"))))
+        comments = as_int(item.get("comment_count", stats.get("commentCount")))
+        shares = as_int(item.get("repost_count", item.get("share_count", stats.get("shareCount"))))
+        caption = str(item.get("description") or item.get("title") or item.get("fulltitle") or "")
+        thumbnail = item.get("thumbnail")
+        if not thumbnail:
+            thumbs = item.get("thumbnails")
+            if isinstance(thumbs, list) and thumbs:
+                thumbnail = thumbs[-1].get("url") if isinstance(thumbs[-1], dict) else None
         posts[video_id] = {
-            "id": video_id, "views": views, "published_at": when
+            "id": video_id, "views": views, "likes": likes,
+            "comments": comments, "shares": shares,
+            "caption": caption, "thumbnail": thumbnail,
+            "published_at": when
         }
 
     emit(success=bool(posts), source="yt-dlp public TikTok user feed",
