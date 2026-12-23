@@ -60,7 +60,10 @@
                 <h2 class="ms-intel-heading">Creator overview</h2>
                 <p class="ms-intel-sub">Openbare profiel- en videostatistieken van @{{ $username }}.</p>
             </div>
-            <button class="ms-intel-refresh" id="ms-intel-refresh" type="button">↻ Opnieuw laden</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="ms-intel-refresh" id="ms-intel-csv" type="button">↓ CSV downloaden</button>
+                <button class="ms-intel-refresh" id="ms-intel-refresh" type="button">↻ Opnieuw laden</button>
+            </div>
         </div>
         <div class="ms-intel-state" id="ms-intel-state">Klik op Analyseer om openbare accountgegevens op te halen.</div>
         <div id="ms-intel-results" hidden></div>
@@ -101,6 +104,13 @@
         avgGrid.appendChild(metric('Gem. comments',avg.comments));
         avgGrid.appendChild(metric('Gem. shares',avg.shares));
         averages.appendChild(avgGrid);results.appendChild(averages);
+        var recentRate=section('Gemiddelde engagement · laatste 10 posts','Alleen posts met complete openbare cijfers tellen mee');
+        var recentRateGrid=node('div','ms-intel-rates');
+        var recentRateCard=node('div','ms-intel-rate');
+        recentRateCard.appendChild(node('span','','Gemiddelde engagement'));
+        recentRateCard.appendChild(node('b','',pct(data.average_engagement_last_10)));
+        recentRateGrid.appendChild(recentRateCard);
+        recentRate.appendChild(recentRateGrid);results.appendChild(recentRate);
         var rates=section('Engagement & interactie','Berekend uit beschikbare openbare postcijfers');
         var rateGrid=node('div','ms-intel-rates');
         [['Engagement',data.engagement_rate],['Like rate',(data.rates||{}).likes],['Comment rate',(data.rates||{}).comments],['Share rate',(data.rates||{}).shares]].forEach(function(item){var el=node('div','ms-intel-rate');el.appendChild(node('span','',item[0]));el.appendChild(node('b','',pct(item[1])));rateGrid.appendChild(el);});
@@ -110,7 +120,12 @@
         (data.hashtags||[]).forEach(function(item){tagWrap.appendChild(node('span','ms-intel-tag',item.tag+' · '+item.count));});
         if(!tagWrap.childNodes.length)tagWrap.appendChild(node('span','ms-intel-copy','Geen hashtags gevonden in de beschikbare posts.'));
         tags.appendChild(tagWrap);results.appendChild(tags);
-        var posts=section('Recente video’s','Openbare video’s met beschikbare cijfers');
+        var mentions=section('Vermeldingen','Alleen @vermeldingen in gevonden openbare captions');
+        var mentionWrap=node('div','ms-intel-tags');
+        (data.mentions||[]).forEach(function(item){mentionWrap.appendChild(node('span','ms-intel-tag',item.username+' · '+item.count));});
+        if(!mentionWrap.childNodes.length)mentionWrap.appendChild(node('span','ms-intel-copy','Geen vermeldingen gevonden in de beschikbare posts.'));
+        mentions.appendChild(mentionWrap);results.appendChild(mentions);
+        var posts=section('Recente video’s','Laatste '+(data.posts||[]).length+' gevonden openbare posts');
         var postGrid=node('div','ms-intel-posts');
         (data.posts||[]).slice(0,12).forEach(function(post){
             var card=node('article','ms-intel-post');
@@ -135,6 +150,19 @@
         .catch(function(error){state.textContent=error.message||'Analyse tijdelijk niet beschikbaar. Probeer opnieuw.';})
         .finally(function(){busy=false;});
     }
+    var lastAnalysis=null;
+    var originalRender=render;
+    render=function(data){lastAnalysis=data;originalRender(data);};
+    document.getElementById('ms-intel-csv').addEventListener('click',function(){
+        if(!lastAnalysis)return;
+        var rows=[['username','video_url','published_at','views','likes','comments','shares','engagement_rate','caption']];
+        (lastAnalysis.posts||[]).forEach(function(p){rows.push([lastAnalysis.username,p.url||'',p.published_at||'',p.views??'',p.likes??'',p.comments??'',p.shares??'',p.engagement_rate??'',p.caption||'']);});
+        var csv=rows.map(function(row){return row.map(function(value){return '"'+String(value).replace(/"/g,'""')+'"';}).join(',');}).join('\\r\\n');
+        var blob=new Blob(['\\ufeff'+csv],{type:'text/csv;charset=utf-8;'});
+        var url=URL.createObjectURL(blob),link=document.createElement('a');
+        link.href=url;link.download='mashal-studio-'+(lastAnalysis.username||'creator')+'-analytics.csv';
+        document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
+    });
     launch.addEventListener('click',function(){var open=!panel.classList.contains('is-open');panel.classList.toggle('is-open',open);launch.setAttribute('aria-expanded',open?'true':'false');if(open)load(false);});
     refresh.addEventListener('click',function(){load(true);});
 }());
