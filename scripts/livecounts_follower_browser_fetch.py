@@ -421,7 +421,7 @@ def main():
 
                 # Be tolerant of the generic Livecounts response shape while
                 # still using only the provider's captured JSON.
-                bottom_odos = stats_payload.get("bottomOdos")
+                bottom_odos = stats_payload.get("bottomOdos") if isinstance(stats_payload, dict) else None
                 if not isinstance(bottom_odos, list):
                     for container in ("data", "stats"):
                         nested = stats_payload.get(container)
