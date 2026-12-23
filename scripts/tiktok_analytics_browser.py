@@ -387,7 +387,7 @@ def main():
         username = target.strip().lstrip("@")
         if not re.fullmatch(r"[A-Za-z0-9._]{1,24}", username):
             output({"success": False, "error": "Invalid username"})
-        url = ("https://countik.com/tiktok-analytics/user/%40" + quote(username)
+        url = ("https://countik.com/tiktok-analytics/user/" + quote(username)
                if mode == "countik" else "https://www.tiktok.com/@" + quote(username) + "?lang=en")
     else:
         vid = sys.argv[3] if len(sys.argv) > 3 else ""
