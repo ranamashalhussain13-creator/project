@@ -549,20 +549,17 @@ class TikTokAnalyticsService
             // Countik's rendered report is the reference fallback for aggregate cards.
             // Use it only when the corresponding TikTok-derived value is missing.
             $countikProfile = is_array($countikAnalytics['profile'] ?? null) ? $countikAnalytics['profile'] : [];
-            foreach (['followers' => 'followers', 'likes' => 'likes', 'following' => 'following', 'videos' => 'videos'] as $target => $sourceKey) {
-                if ($profile[$target] ?? null === null) {
-                    $profile[$target] = $this->number($countikProfile[$sourceKey] ?? null);
-                }
-            }
+            $followers ??= $this->number($countikProfile['followers'] ?? null);
+            $totalLikes ??= $this->number($countikProfile['likes'] ?? null);
+            $following ??= $this->number($countikProfile['following'] ?? null);
+            $videoCount ??= $this->number($countikProfile['videos'] ?? null);
+
             $countikAverages = is_array($countikAnalytics['averages'] ?? null) ? $countikAnalytics['averages'] : [];
             foreach (['views', 'likes', 'comments', 'shares'] as $key) {
                 $averages[$key] ??= $this->number($countikAverages[$key] ?? null);
             }
             $countikRates = is_array($countikAnalytics['rates'] ?? null) ? $countikAnalytics['rates'] : [];
             $engagement ??= isset($countikRates['overall']) ? (float) $countikRates['overall'] : null;
-            foreach (['likes', 'comments', 'shares'] as $key) {
-                $rates[$key] ??= isset($countikRates[$key]) ? (float) $countikRates[$key] : null;
-            }
             $averageLastTenEngagement ??= isset($countikAnalytics['average_engagement_last_10'])
                 ? (float) $countikAnalytics['average_engagement_last_10'] : null;
             if ($tagCounts === [] && is_array($countikAnalytics['hashtags'] ?? null)) {
@@ -579,8 +576,7 @@ class TikTokAnalyticsService
                 ? $countikAnalytics['estimated_sponsored_post_earnings'] : null;
             $averageViews = $averages['views'] ?? null;
             if ($sponsoredEstimate === null && $averageViews !== null) {
-                $sponsoredEstimate =
-                ? [
+                $sponsoredEstimate = [
                     'currency' => 'USD',
                     'minimum' => round(($averageViews / 1000) * 10, 2),
                     'maximum' => round(($averageViews / 1000) * 30, 2),
@@ -602,11 +598,11 @@ class TikTokAnalyticsService
                 'avatar_url' => $user['avatarLarger'] ?? $user['avatarMedium'] ?? $user['avatarThumb'] ?? $profileCounters['avatar_url'] ?? null,
                 'bio' => $user['signature'] ?? null,
                 'verified' => (bool) ($user['verified'] ?? false),
-                'profile' => ['followers' => $followers ?? ($profile['followers'] ?? null), 'likes' => $totalLikes ?? ($profile['likes'] ?? null), 'following' => $following ?? ($profile['following'] ?? null), 'videos' => $videoCount ?? ($profile['videos'] ?? null)],
+                'profile' => ['followers' => $followers, 'likes' => $totalLikes, 'following' => $following, 'videos' => $videoCount],
                 'sample_size' => count($posts),
                 'averages' => $averages,
                 'engagement_rate' => $engagement,
-                'rates' => ['likes' => $rate('likes'), 'comments' => $rate('comments'), 'shares' => $rate('shares')],
+                'rates' => ['likes' => $rate('likes') ?? (isset($countikRates['likes']) ? (float) $countikRates['likes'] : null), 'comments' => $rate('comments') ?? (isset($countikRates['comments']) ? (float) $countikRates['comments'] : null), 'shares' => $rate('shares') ?? (isset($countikRates['shares']) ? (float) $countikRates['shares'] : null)],
                 'average_engagement_last_10' => $averageLastTenEngagement,
                 'last_10_sample_size' => count($lastTenRates),
                 'estimated_sponsored_post_earnings' => $sponsoredEstimate,
