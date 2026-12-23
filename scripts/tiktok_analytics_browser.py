@@ -166,40 +166,6 @@ def walk_countik_items(root, username):
     return results
 
 
-def extract_countik_cards(page, username):
-    results = {}
-    try:
-        cards = page.locator("a[href*='/video/']").evaluate_all("""els => els.map(a => {
-            let n = a, best = a;
-            for (let i=0; i<7 && n; i++, n=n.parentElement) {
-                const t = (n.innerText || '').trim();
-                if (t.length > (best.innerText || '').trim().length && t.length < 1800) best = n;
-            }
-            return {href:a.href, text:(best.innerText || '').trim(),
-                    image:(best.querySelector('img') || {}).src || null};
-        })""")
-    except Exception:
-        return results
-    for card in cards:
-        href = str(card.get("href") or "")
-        match = re.search(r"/video/(\d{15,22})", href)
-        if not match:
-            continue
-        vid = match.group(1)
-        body = str(card.get("text") or "")
-        def labelled(pattern):
-            found = re.search(pattern + r"\s*[:：]?\s*([0-9][0-9,.]*\s*[KMB]?)", body, re.I)
-            return count_value(found.group(1)) if found else None
-        views, likes = labelled(r"views?"), labelled(r"likes?")
-        comments, shares = labelled(r"comments?"), labelled(r"shares?")
-        if any(v is not None for v in (views, likes, comments, shares)):
-            results[vid] = {"id":vid, "views":views, "likes":likes, "comments":comments,
-                            "shares":shares, "caption":body[:500], "thumbnail":card.get("image"),
-                            "published_at":int(vid) >> 32}
-    return results
-
-
-
 def extract_countik_analytics(page, username):
     """Read the visible public Countik report without inventing missing metrics."""
     try:
@@ -273,17 +239,17 @@ def extract_countik_analytics(page, username):
         "profile": {
             "followers": number_after("Total Followers"),
             "likes": number_after("Total Likes"),
-            "videos": number_after("Total Videos"),
+            "videos": number_after("Total Videos") if number_after("Total Videos") is not None else number_after("Videos"),
             "following": number_after("Following"),
         },
         "averages": {
-            "views": number_after("Avg. Views"),
-            "likes": number_after("Avg. Likes"),
-            "comments": number_after("Avg. Comments"),
-            "shares": number_after("Avg. Shares"),
+            "views": number_after("Avg. Views") if number_after("Avg. Views") is not None else number_after("Average Views"),
+            "likes": number_after("Avg. Likes") if number_after("Avg. Likes") is not None else number_after("Average Likes"),
+            "comments": number_after("Avg. Comments") if number_after("Avg. Comments") is not None else number_after("Average Comments"),
+            "shares": number_after("Avg. Shares") if number_after("Avg. Shares") is not None else number_after("Average Shares"),
         },
         "rates": {
-            "overall": number_after("Overall Engagement", True),
+            "overall": number_after("Overall Engagement", True) if number_after("Overall Engagement", True) is not None else number_after("Total Engagement Rate", True),
             "likes": number_after("Likes Rate", True),
             "comments": number_after("Comments Rate", True),
             "shares": number_after("Shares Rate", True),
@@ -299,7 +265,7 @@ def extract_countik_analytics(page, username):
 def extract_countik_cards(page, username):
     results = {}
     try:
-        cards = page.locator("a[href*='/video/']").evaluate_all("""els => els.map(a => {
+        cards = page.locator("a[href]").evaluate_all("""els => els.map(a => {
             let n = a, best = a;
             for (let i=0; i<8 && n; i++, n=n.parentElement) {
                 const t = (n.innerText || '').trim();
@@ -358,7 +324,7 @@ def extract_countik_cards(page, username):
             "url": href,
         }
     return {key: value for key, value in results.items()
-            if any(value.get(field) is not None for field in ("views", "likes", "comments", "shares"))}
+            if any(value.get(field) is not None for field in ("views", "likes", "comments", "shares", "saves", "downloads", "engagement_rate"))}
 
 def find_video(root, vid):
     stack = [(root, 0)]
