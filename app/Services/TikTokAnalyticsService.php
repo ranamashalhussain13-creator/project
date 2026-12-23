@@ -284,35 +284,49 @@ class TikTokAnalyticsService
             }
 
             $posts = [];
-            // The profile HTML often contains secUid but no video cards.
-            // Load TikTok's public item_list feed (same implementation used by Best Upload Times)
-            // before falling back to an independent mirror.
+            // TikTok changes the public feed envelope and field casing
+            // periodically. Normalize known public item schemas in one place.
             $stack = array_merge([$state], $this->publicPostPages($state));
             $visited = 0;
             while ($stack !== [] && ++$visited < 30000 && count($posts) < 60) {
                 $node = array_pop($stack);
                 if (!is_array($node)) continue;
-                $id = (string) ($node['id'] ?? '');
-                $postStats = $node['stats'] ?? $node['statsV2'] ?? $node['statistics'] ?? null;
+
+                $id = (string) ($node['id'] ?? $node['itemId'] ?? $node['item_id']
+                    ?? $node['aweme_id'] ?? $node['video_id'] ?? '');
+                $postStats = $node['stats'] ?? $node['statsV2'] ?? $node['stats_v2']
+                    ?? $node['statistics'] ?? null;
                 if (preg_match('/^[0-9]{15,22}$/', $id) && is_array($postStats)) {
-                    $author = $node['author'] ?? [];
-                    $authorName = is_array($author) ? ($author['uniqueId'] ?? $author['unique_id'] ?? '') : $author;
+                    $author = $node['author'] ?? $node['authorInfo'] ?? $node['author_info'] ?? [];
+                    $authorName = is_array($author)
+                        ? ($author['uniqueId'] ?? $author['unique_id'] ?? $author['username'] ?? '')
+                        : $author;
                     if ($authorName === '' || strcasecmp(ltrim((string) $authorName, '@'), $username) === 0) {
-                        $views = $this->number($postStats['playCount'] ?? $postStats['viewCount'] ?? null);
-                        $likes = $this->number($postStats['diggCount'] ?? $postStats['likeCount'] ?? null);
-                        $comments = $this->number($postStats['commentCount'] ?? null);
-                        $shares = $this->number($postStats['shareCount'] ?? null);
-                        $published = $this->number($node['createTime'] ?? $node['create_time'] ?? null);
+                        $views = $this->number($postStats['playCount'] ?? $postStats['play_count']
+                            ?? $postStats['viewCount'] ?? $postStats['view_count'] ?? null);
+                        $likes = $this->number($postStats['diggCount'] ?? $postStats['digg_count']
+                            ?? $postStats['likeCount'] ?? $postStats['like_count'] ?? null);
+                        $comments = $this->number($postStats['commentCount'] ?? $postStats['comment_count'] ?? null);
+                        $shares = $this->number($postStats['shareCount'] ?? $postStats['share_count'] ?? null);
+                        $published = $this->number($node['createTime'] ?? $node['create_time']
+                            ?? $node['created_at'] ?? null);
                         if ($published === null) $published = intdiv((int) $id, 4294967296);
+
                         $video = is_array($node['video'] ?? null) ? $node['video'] : [];
-                        $caption = trim((string) ($node['desc'] ?? ''));
+                        $caption = trim((string) ($node['desc'] ?? $node['description'] ?? $node['title'] ?? ''));
+                        $cover = $video['cover'] ?? $video['originCover'] ?? $video['dynamicCover']
+                            ?? $video['origin_cover'] ?? $node['cover'] ?? null;
+                        if (is_array($cover)) {
+                            $cover = $cover['urlList'][0] ?? $cover['url_list'][0] ?? $cover['url'] ?? null;
+                        }
                         preg_match_all('/#[\\p{L}\\p{N}_.]+/u', $caption, $matches);
+
                         if ($views !== null || $likes !== null || $comments !== null || $shares !== null) {
                             $posts[$id] = [
                                 'id' => $id,
                                 'url' => 'https://www.tiktok.com/@'.rawurlencode($username).'/video/'.$id,
                                 'caption' => $caption,
-                                'thumbnail' => $video['cover'] ?? $video['originCover'] ?? $video['dynamicCover'] ?? null,
+                                'thumbnail' => is_string($cover) ? $cover : null,
                                 'views' => $views,
                                 'likes' => $likes,
                                 'comments' => $comments,
@@ -321,6 +335,7 @@ class TikTokAnalyticsService
                                 'hashtags' => array_values(array_unique($matches[0] ?? [])),
                                 'engagement_rate' => $views && $views > 0 && $likes !== null && $comments !== null && $shares !== null
                                     ? round((($likes + $comments + $shares) / $views) * 100, 2) : null,
+                                'source' => 'TikTok openbare videofeed',
                             ];
                         }
                     }
@@ -747,8 +762,9 @@ class TikTokAnalyticsService
     private function publicPostPages(array $state): array
     {
         $scope = $state['__DEFAULT_SCOPE__'] ?? [];
-        $user = $scope['webapp.user-detail']['userInfo']['user']
-            ?? $scope['webapp.user-detail']['user_info']['user'] ?? [];
+        $detail = $scope['webapp.user-detail'] ?? $scope['webapp.user_detail'] ?? [];
+        $userInfo = $detail['userInfo'] ?? $detail['user_info'] ?? [];
+        $user = $userInfo['user'] ?? $userInfo['userInfo']['user'] ?? [];
         $secUid = is_array($user) ? ($user['secUid'] ?? $user['sec_uid'] ?? null) : null;
         if (!is_string($secUid) || !preg_match('/^[\w-]{12,150}$/', $secUid)) {
             return [];
@@ -773,14 +789,26 @@ class TikTokAnalyticsService
                 ]);
 
                 $data = $response->successful() ? $response->json() : null;
-                if (!is_array($data) || !is_array($data['itemList'] ?? null)) {
+                if (!is_array($data)) {
                     break;
                 }
+
+                // TikTok has returned both camelCase and snake_case feed
+                // envelopes. Accept only actual public item arrays.
+                $items = $data['itemList'] ?? $data['item_list']
+                    ?? $data['aweme_list'] ?? $data['items'] ?? null;
+                if (!is_array($items) || $items === []) {
+                    break;
+                }
+                $data['_mashal_public_items'] = $items;
                 $pages[] = $data;
-                if (empty($data['hasMore']) || !isset($data['cursor']) || (string) $data['cursor'] === (string) $cursor) {
+
+                $hasMore = $data['hasMore'] ?? $data['has_more'] ?? false;
+                $nextCursor = $data['cursor'] ?? $data['max_cursor'] ?? null;
+                if (!$hasMore || $nextCursor === null || (string) $nextCursor === (string) $cursor) {
                     break;
                 }
-                $cursor = (string) $data['cursor'];
+                $cursor = (string) $nextCursor;
             } catch (Throwable $e) {
                 break;
             }
