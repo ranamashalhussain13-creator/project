@@ -256,7 +256,7 @@ class TikTokAnalyticsService
             throw new RuntimeException('Ongeldige TikTok-gebruikersnaam.');
         }
 
-        return Cache::remember('mashal:profile-intelligence:v1:'.strtolower($username), now()->addMinutes(3), function () use ($username, $counter) {
+        return Cache::remember('mashal:profile-intelligence:v2:'.strtolower($username), now()->addMinutes(3), function () use ($username, $counter) {
             $state = $this->publicPage('https://www.tiktok.com/@'.rawurlencode($username).'?lang=en') ?? [];
             $scope = $state['__DEFAULT_SCOPE__'] ?? [];
             $detail = $scope['webapp.user-detail'] ?? $scope['webapp.user-detail'] ?? [];
@@ -284,7 +284,10 @@ class TikTokAnalyticsService
             }
 
             $posts = [];
-            $stack = [$state];
+            // The profile HTML often contains secUid but no video cards.
+            // Load TikTok's public item_list feed (same implementation used by Best Upload Times)
+            // before falling back to an independent mirror.
+            $stack = array_merge([$state], $this->publicPostPages($state));
             $visited = 0;
             while ($stack !== [] && ++$visited < 30000 && count($posts) < 60) {
                 $node = array_pop($stack);
