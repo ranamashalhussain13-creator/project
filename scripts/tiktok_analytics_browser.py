@@ -304,6 +304,13 @@ def main():
                 if not posts:
                     posts.update(extract_countik_cards(page, username))
             else:
+                # TikTok hydrates the public profile feed asynchronously after
+                # DOMContentLoaded. Give item_list XHR/fetch responses time to
+                # arrive before reading page state or closing Chromium.
+                if mode == "posts":
+                    page.wait_for_timeout(4500)
+                    page.mouse.wheel(0, 900)
+                    page.wait_for_timeout(1200)
                 state = script_state(page.content())
                 posts.update(walk_items(state, username))
             if mode == "video":
