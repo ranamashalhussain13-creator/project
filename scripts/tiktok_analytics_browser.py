@@ -333,42 +333,78 @@ def extract_countik_cards(page, username):
 
 
 def read_embed_feed(markup, username):
-    """Read TikTok's anonymous profile embed feed (recent public videos)."""
-    match = re.search(
-        r'<script id="__FRONTITY_CONNECT_STATE__"[^>]*>(.*?)</script>',
-        markup or "", re.S,
-    )
-    if not match:
-        return []
-    try:
-        data = json.loads(html.unescape(match.group(1)))
-    except (ValueError, TypeError):
-        return []
-    source = data.get("source", {}).get("data", {})
-    rows = []
-    for node in source.values() if isinstance(source, dict) else []:
-        if not isinstance(node, dict) or not isinstance(node.get("videoList"), list):
-            continue
-        for item in node["videoList"]:
-            vid = str(item.get("id") or "")
-            if not re.fullmatch(r"\d{15,22}", vid):
-                continue
-            author = str(item.get("authorUniqueId") or username).lstrip("@")
-            if author.lower() != username.lower():
-                continue
-            plays = count_value(item.get("playCount"))
-            if isinstance(item.get("playCount"), (int, float)) and item.get("playCount") < 0:
-                plays = int(item["playCount"]) + (1 << 32)
-            rows.append({
-                "id": vid, "views": plays, "likes": None, "comments": None, "shares": None,
-                "caption": str(item.get("desc") or ""),
-                "thumbnail": item.get("coverUrl"),
-                "published_at": int(vid) >> 32,
-                "url": "https://www.tiktok.com/@%s/video/%s" % (author, vid),
-                "source": "TikTok openbare embed-feed",
-            })
-    return rows
+    """Read recent public videos from TikTok's profile embed state.
 
+    TikTok changes script attribute ordering and the nesting of Frontity state;
+    search all JSON script tags and recursively locate videoList collections.
+    """
+    markup = markup or ""
+    states = []
+    for match in re.finditer(r'<script\b([^>]*)>(.*?)</script\s*>', markup, re.I | re.S):
+        attrs, body = match.group(1), match.group(2)
+        if "FRONTITY" not in attrs.upper() and "videoList" not in body:
+            continue
+        try:
+            parsed = json.loads(html.unescape(body).strip())
+            if isinstance(parsed, (dict, list)):
+                states.append(parsed)
+        except (ValueError, TypeError):
+            continue
+
+    rows = {}
+    stack = [(state, 0) for state in states]
+    scanned = 0
+    while stack and scanned < 30000:
+        node, depth = stack.pop()
+        scanned += 1
+        if depth > 20:
+            continue
+        if isinstance(node, list):
+            stack.extend((child, depth + 1) for child in node if isinstance(child, (dict, list)))
+            continue
+        if not isinstance(node, dict):
+            continue
+        video_list = node.get("videoList")
+        if isinstance(video_list, list):
+            for item in video_list:
+                if not isinstance(item, dict):
+                    continue
+                vid = str(item.get("id") or item.get("itemId") or item.get("videoId") or "")
+                if not re.fullmatch(r"\d{15,22}", vid):
+                    continue
+                author = str(item.get("authorUniqueId") or item.get("uniqueId") or username).lstrip("@")
+                if author.lower() != username.lower():
+                    continue
+                stats = item.get("stats") or item.get("statistics") or {}
+                stats = stats if isinstance(stats, dict) else {}
+                plays_raw = item.get("playCount", stats.get("playCount", stats.get("viewCount")))
+                plays = count_value(plays_raw)
+                if isinstance(plays_raw, (int, float)) and plays_raw < 0:
+                    plays = int(plays_raw) + (1 << 32)
+                likes = count_value(item.get("diggCount", stats.get("diggCount", stats.get("likeCount"))))
+                comments = count_value(item.get("commentCount", stats.get("commentCount")))
+                shares = count_value(item.get("shareCount", stats.get("shareCount")))
+                rows[vid] = {
+                    "id": vid, "views": plays, "likes": likes, "comments": comments, "shares": shares,
+                    "caption": str(item.get("desc") or item.get("description") or ""),
+                    "thumbnail": item.get("coverUrl") or item.get("cover"),
+                    "published_at": int(vid) >> 32,
+                    "url": "https://www.tiktok.com/@%s/video/%s" % (author, vid),
+                    "source": "TikTok openbare embed-feed",
+                }
+        stack.extend((child, depth + 1) for child in node.values() if isinstance(child, (dict, list)))
+
+    # Last-resort ID discovery from public embed markup, without inventing counts.
+    for match in re.finditer(r'/@([A-Za-z0-9._]+)/video/(\d{15,22})', markup):
+        author, vid = match.group(1), match.group(2)
+        if author.lower() == username.lower() and vid not in rows:
+            rows[vid] = {
+                "id": vid, "views": None, "likes": None, "comments": None, "shares": None,
+                "caption": "", "thumbnail": None, "published_at": int(vid) >> 32,
+                "url": "https://www.tiktok.com/@%s/video/%s" % (author, vid),
+                "source": "TikTok openbare embed-link",
+            }
+    return list(rows.values())
 
 def find_video(root, vid):
     stack = [(root, 0)]
@@ -533,7 +569,7 @@ def main():
                         page.goto(embed_url, wait_until="domcontentloaded", timeout=9000)
                         page.wait_for_timeout(400)
                         shallow_rows = read_embed_feed(page.content(), username)
-                        for shallow in shallow_rows[:2]:
+                        for shallow in shallow_rows[:5]:
                             vid = shallow["id"]
                             try:
                                 page.goto(shallow["url"], wait_until="domcontentloaded", timeout=5000)
