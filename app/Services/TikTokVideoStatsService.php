@@ -12,6 +12,8 @@ use Symfony\Component\Process\Process;
 
 class TikTokVideoStatsService
 {
+    use TikTokFollowerLivecountsTrait;
+
     /**
      * How long one snapshot is considered fresh.
      *
